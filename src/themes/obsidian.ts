@@ -56,7 +56,6 @@ export const obsidianTheme: ThemeDefinition = {
       glow: 'rgba(113, 113, 122, 0.2)',
       icon: () => null,
       label: 'DATA',
-      stripe: '#27272a',
     },
     healthcare: {
       bg: '#09090b',
@@ -66,7 +65,6 @@ export const obsidianTheme: ThemeDefinition = {
       glow: 'rgba(113, 113, 122, 0.2)',
       icon: () => null,
       label: 'HEALTH',
-      stripe: '#27272a',
     },
     nlp: {
       bg: '#09090b',
@@ -76,7 +74,6 @@ export const obsidianTheme: ThemeDefinition = {
       glow: 'rgba(113, 113, 122, 0.2)',
       icon: () => null,
       label: 'NLP',
-      stripe: '#27272a',
     },
     robotics: {
       bg: '#09090b',
@@ -86,7 +83,6 @@ export const obsidianTheme: ThemeDefinition = {
       glow: 'rgba(113, 113, 122, 0.2)',
       icon: () => null,
       label: 'ROBOT',
-      stripe: '#27272a',
     },
     tooling: {
       bg: '#09090b',
@@ -96,7 +92,6 @@ export const obsidianTheme: ThemeDefinition = {
       glow: 'rgba(113, 113, 122, 0.2)',
       icon: () => null,
       label: 'TOOL',
-      stripe: '#27272a',
     },
     'web-app': {
       bg: '#09090b',
@@ -106,7 +101,6 @@ export const obsidianTheme: ThemeDefinition = {
       glow: 'rgba(113, 113, 122, 0.2)',
       icon: () => null,
       label: 'WEB',
-      stripe: '#27272a',
     },
   }),
   cssVars: {

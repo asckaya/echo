@@ -105,7 +105,6 @@ const createCategoryThemes = (colors: typeof ayuDark, dk: boolean) => ({
     glow: `rgba(186,230,126, ${dk ? '0.15' : '0.08'})`,
     icon: BarChart3,
     label: 'DATA / ML',
-    stripe: `linear-gradient(180deg, ${colors.string}, transparent)`,
   },
   healthcare: {
     bg: dk ? 'rgba(242,135,121,0.05)' : '#fef2f2',
@@ -115,7 +114,6 @@ const createCategoryThemes = (colors: typeof ayuDark, dk: boolean) => ({
     glow: `rgba(242,135,121, ${dk ? '0.15' : '0.08'})`,
     icon: Activity,
     label: 'HEALTHCARE',
-    stripe: `linear-gradient(180deg, ${colors.markup}, transparent)`,
   },
   nlp: {
     bg: dk ? 'rgba(255,167,89,0.05)' : '#fff7ed',
@@ -125,7 +123,6 @@ const createCategoryThemes = (colors: typeof ayuDark, dk: boolean) => ({
     glow: `rgba(255,167,89, ${dk ? '0.15' : '0.08'})`,
     icon: Brain,
     label: 'NLP / AI',
-    stripe: `linear-gradient(180deg, ${colors.keyword}, transparent)`,
   },
   robotics: {
     bg: dk ? 'rgba(115,208,255,0.05)' : '#f0f9ff',
@@ -135,7 +132,6 @@ const createCategoryThemes = (colors: typeof ayuDark, dk: boolean) => ({
     glow: `rgba(115,208,255, ${dk ? '0.15' : '0.08'})`,
     icon: Bot,
     label: 'ROBOTICS',
-    stripe: `linear-gradient(180deg, ${colors.entity}, transparent)`,
   },
   tooling: {
     bg: dk ? 'rgba(149,230,203,0.05)' : '#f0fdf9',
@@ -145,7 +141,6 @@ const createCategoryThemes = (colors: typeof ayuDark, dk: boolean) => ({
     glow: `rgba(149,230,203, ${dk ? '0.15' : '0.08'})`,
     icon: Wrench,
     label: 'TOOLING',
-    stripe: `linear-gradient(180deg, ${colors.regexp}, transparent)`,
   },
   'web-app': {
     bg: dk ? 'rgba(255,204,102,0.05)' : '#fffbeb',
@@ -155,7 +150,6 @@ const createCategoryThemes = (colors: typeof ayuDark, dk: boolean) => ({
     glow: `rgba(255,204,102, ${dk ? '0.15' : '0.08'})`,
     icon: Globe,
     label: 'WEB / APP',
-    stripe: `linear-gradient(180deg, ${colors.accent}, transparent)`,
   },
 })
 

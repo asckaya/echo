@@ -148,7 +148,6 @@ const createCategoryThemes = (dk: boolean) => ({
     glow: `rgba(63, 185, 80, ${dk ? '0.2' : '0.1'})`,
     icon: BarChart3,
     label: 'DATA / ML',
-    stripe: `linear-gradient(180deg, ${dk ? githubDarkColors.success.fg : githubLightColors.success.fg}, transparent)`,
   },
   healthcare: {
     bg: dk ? 'rgba(248, 81, 73, 0.05)' : '#fff1f0',
@@ -158,7 +157,6 @@ const createCategoryThemes = (dk: boolean) => ({
     glow: `rgba(248, 81, 73, ${dk ? '0.2' : '0.1'})`,
     icon: Activity,
     label: 'HEALTHCARE',
-    stripe: `linear-gradient(180deg, ${dk ? githubDarkColors.danger.fg : githubLightColors.danger.fg}, transparent)`,
   },
   nlp: {
     bg: dk ? 'rgba(219, 97, 162, 0.05)' : '#fff0f7',
@@ -168,7 +166,6 @@ const createCategoryThemes = (dk: boolean) => ({
     glow: `rgba(219, 97, 162, ${dk ? '0.2' : '0.1'})`,
     icon: Brain,
     label: 'NLP / AI',
-    stripe: `linear-gradient(180deg, ${dk ? githubDarkColors.sponsors.fg : '#bf4b8a'}, transparent)`,
   },
   robotics: {
     bg: dk ? 'rgba(163, 113, 247, 0.05)' : '#f5f0ff',
@@ -178,7 +175,6 @@ const createCategoryThemes = (dk: boolean) => ({
     glow: `rgba(163, 113, 247, ${dk ? '0.2' : '0.1'})`,
     icon: Bot,
     label: 'ROBOTICS',
-    stripe: `linear-gradient(180deg, ${dk ? githubDarkColors.done.fg : githubLightColors.done.fg}, transparent)`,
   },
   tooling: {
     bg: dk ? 'rgba(210, 153, 34, 0.05)' : '#fffbf0',
@@ -188,7 +184,6 @@ const createCategoryThemes = (dk: boolean) => ({
     glow: `rgba(210, 153, 34, ${dk ? '0.2' : '0.1'})`,
     icon: Wrench,
     label: 'TOOLING',
-    stripe: `linear-gradient(180deg, ${dk ? githubDarkColors.attention.fg : githubLightColors.attention.fg}, transparent)`,
   },
   'web-app': {
     bg: dk ? 'rgba(88, 166, 255, 0.05)' : '#f0f7ff',
@@ -198,7 +193,6 @@ const createCategoryThemes = (dk: boolean) => ({
     glow: `rgba(88, 166, 255, ${dk ? '0.2' : '0.1'})`,
     icon: Globe,
     label: 'WEB / APP',
-    stripe: `linear-gradient(180deg, ${dk ? githubDarkColors.accent.fg : githubLightColors.accent.fg}, transparent)`,
   },
 })
 

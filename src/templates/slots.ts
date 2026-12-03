@@ -1,4 +1,4 @@
-import type { NewsItem } from '@/types'
+import type { NewsItem, Research } from '@/types'
 
 /* ── Slot prop interfaces ──────────────────────────────────── */
 
@@ -16,6 +16,7 @@ export interface ComponentSlots {
   mentorship: React.ComponentType<MentorshipSlotProps>
   navbar: React.ComponentType<NavbarSlotProps>
   newsDisplay: React.ComponentType<NewsDisplaySlotProps>
+  selectedProjects: React.ComponentType
   selectedPublications: React.ComponentType<SelectedPublicationsSlotProps>
   skills: React.ComponentType<SkillsSlotProps>
   talks: React.ComponentType<TalksSlotProps>
@@ -27,9 +28,9 @@ export interface ContactSlotProps {}
 export interface FooterSlotProps {}
 export interface HeroSlotProps {
   avatar: string
-  education?: { course: string; institution: string; year: string }[]
+  education?: { course: string; detail?: string; institution: string; year: string }[]
   educationLogos?: Record<string, string>
-  research?: { advisor?: string; emoji: string; focus: string; lab: string; link: string }[]
+  research?: Research['currentResearch']
   researchLogos?: Record<string, string>
 }
 export interface JourneySlotProps {

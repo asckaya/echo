@@ -21,7 +21,7 @@ export const TerminalStatusBar: React.FC<{ compact?: boolean }> = ({ compact }) 
 
   const [load, setLoad] = useState('0.85')
 
-  // Use TanStack Query to fetch and cache GitHub data, matching HeroSection query key for automatic deduplication
+  // Cache GitHub data across terminal status bars.
   const { data: githubData } = useQuery<GitHubUser | null>({
     queryFn: async () => {
       const username = siteOwner.social.github.split('/').pop()

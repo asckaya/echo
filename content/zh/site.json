@@ -11,7 +11,7 @@
     "first": "笙",
     "last": "任",
     "display": "任笙",
-    "authorVariants": ["任笙"]
+    "authorVariants": ["任笙", "Sheng Ren"]
   },
   "tagline": "大模型与多智能体研究 | Linux 玩家",
   "avatar": "avatar.jpeg",
@@ -38,7 +38,7 @@
     "location": "中国江苏南京"
   },
   "social": {
-    "github": "https://github.com/ashengstd",
+    "github": "https://github.com/asckaya",
     "linkedin": "https://www.linkedin.cn/incareer/in/%E7%AC%99-%E4%BB%BB-b64651403/",
     "medium": "",
     "googleScholar": "https://scholar.google.com/citations?user=Tg0bKZoAAAAJ"
@@ -70,15 +70,18 @@
       "color": "#4285F4"
     }
   ],
-  "selectedPublicationIds": ["arxiv2026-compress-explore", "aaai2027-postnorm", "ieee2025-vehicle-detection"],
+  "selectedProjectSlugs": ["unified-agent", "skills", "edge", "landing", "open-scientist"],
+  "selectedPublicationIds": [
+    "aaai2027-zest-search",
+    "arxiv2026-compress-explore",
+    "postnorm",
+    "ieee2025-vehicle-detection"
+  ],
   "sections": [
     "hero",
-    "mentorship",
-    "newsDisplay",
+    "selectedProjects",
     "selectedPublications",
-    "talks",
-    "teaching",
-    "accomplishments",
+    "newsDisplay",
     "contact",
     "footer"
   ]

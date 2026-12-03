@@ -3,6 +3,7 @@
     {
       "lab": "Open Source Community",
       "emoji": "🛠️",
+      "icon": "git-fork",
       "advisor": "Community Explorer",
       "focus": "Enjoy exploring various TUI, Agent, and CLI tools in the open-source community.",
       "link": "#"
@@ -10,6 +11,7 @@
     {
       "lab": "DiDi L Lab",
       "emoji": "🚗",
+      "icon": "brain-circuit",
       "advisor": "Algorithm Researcher",
       "focus": "Researching LLM algorithms and Agents at DiDi L Lab, with a focus on infra.",
       "link": "#"

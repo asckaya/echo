@@ -133,7 +133,7 @@ const MarkdownCategoryEnum = z.enum(['projects', 'publications', 'articles', 'ab
 const ProjectCategoryEnum = z.enum(['robotics', 'nlp', 'web-app', 'data', 'tooling', 'healthcare'])
 
 const VenueTypeEnum = z.enum(['conference', 'workshop', 'demo', 'preprint'])
-const PublicationStatusEnum = z.enum(['accepted', 'published', 'preprint'])
+const PublicationStatusEnum = z.enum(['accepted', 'published', 'preprint', 'under-review'])
 
 // ── MCP Server ──────────────────────────────────────────────────────
 
@@ -238,7 +238,7 @@ authors: [Author One, Author Two]
 venue: ConferenceName
 venueType: conference  # conference | workshop | demo | preprint
 year: 2025
-status: published      # accepted | published | preprint
+status: published      # accepted | published | preprint | under-review
 isFirstAuthor: true
 links:
   paper: https://...

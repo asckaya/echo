@@ -255,7 +255,6 @@ function makeCatppuccinoTheme(
     border: string
     color: string
     glow: string
-    stripe: string
   }
 
   const catColors: CatFn = (accent, isDark) => ({
@@ -263,7 +262,6 @@ function makeCatppuccinoTheme(
     border: tint(accent, isDark ? 0.55 : 0.45),
     color: accent,
     glow: tint(accent, isDark ? 0.28 : 0.14),
-    stripe: `linear-gradient(180deg, ${tint(accent, 0.65)}, transparent)`,
   })
 
   const categoryThemes: ThemeDefinition['categoryThemes'] = (isDark) => {

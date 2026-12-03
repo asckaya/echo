@@ -12,6 +12,7 @@ import HeroSection from '@/components/sections/HeroSection'
 import JourneySection from '@/components/sections/JourneySection'
 import MentorshipSection from '@/components/sections/MentorshipSection'
 import NewsTimeline from '@/components/sections/NewsTimeline'
+import SelectedProjectsSection from '@/components/sections/SelectedProjectsSection'
 import SelectedPublicationsSection from '@/components/sections/SelectedPublicationsSection'
 import SkillsSection from '@/components/sections/SkillsSection'
 import TalksSection from '@/components/sections/TalksSection'
@@ -49,6 +50,7 @@ const terminalTemplate: TemplateConfig = {
     mentorship: MentorshipSection,
     navbar: Navbar,
     newsDisplay: NewsTimeline,
+    selectedProjects: SelectedProjectsSection,
     selectedPublications: SelectedPublicationsSection,
     skills: SkillsSection,
     talks: TalksSection,

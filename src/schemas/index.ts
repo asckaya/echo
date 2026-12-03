@@ -27,7 +27,7 @@ export const ProjectStatusSchema = z.enum(['ongoing', 'completed', 'archived', '
 
 export const ProjectRoleSchema = z.enum(['independent', 'lead', 'maintainer', 'tech-lead'])
 
-export const PublicationStatusSchema = z.enum(['accepted', 'preprint', 'published'])
+export const PublicationStatusSchema = z.enum(['accepted', 'preprint', 'published', 'under-review'])
 
 export const RoleTypeSchema = z.enum(['leadership', 'mle', 'research', 'sde', 'teaching'])
 
@@ -260,6 +260,7 @@ export const ResearchSchema = z.object({
       advisor: z.string().optional(),
       emoji: z.string(),
       focus: z.string(),
+      icon: z.string().optional(),
       institution: z.string().optional(),
       lab: z.string(),
       link: z.string(),
@@ -304,6 +305,7 @@ export const SiteConfigSchema = z.object({
     last: z.string(),
   }),
   sections: z.array(z.string()).optional(),
+  selectedProjectSlugs: z.array(z.string()).optional(),
   selectedPublicationIds: z.array(z.string()).optional(),
   social: z.record(z.string(), z.string()).optional(),
   tagline: z.string().optional(),

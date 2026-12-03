@@ -1,7 +1,5 @@
-import { createFileRoute } from '@tanstack/react-router'
-
-import { TemplatePage } from '@/components/pages/TemplatePage'
+import { createFileRoute, Outlet } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/articles')({
-  component: () => <TemplatePage pageKey="articles" />,
+  component: Outlet,
 })

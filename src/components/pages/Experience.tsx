@@ -214,7 +214,7 @@ const Experience: React.FC = () => {
               <div className="flex items-center gap-1">
                 <SyntaxText type="keyword">const </SyntaxText>
                 <SyntaxText className="font-bold" type="variable">
-                  career
+                  timeline
                 </SyntaxText>
                 <SyntaxText type="punctuation"> = </SyntaxText>
                 <SyntaxText type="keyword">new </SyntaxText>
@@ -505,9 +505,8 @@ const Experience: React.FC = () => {
                             <Collapsible open={isExpanded}>
                               <CollapsibleContent>
                                 <div
-                                  className="mb-3 mx-3 md:mx-5 pl-3 border-l-2"
+                                  className="mb-3 mx-3 md:mx-5 pl-3"
                                   style={{
-                                    borderColor: rtColor,
                                     marginLeft: 'calc(var(--spacing) * 3 + 32px)',
                                   }}
                                 >

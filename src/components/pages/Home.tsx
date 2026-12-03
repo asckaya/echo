@@ -1,10 +1,7 @@
-import { useMemo } from 'react'
-
 import type { SlotName } from '@/templates/slots'
 
 import { TerminalEntrance } from '@/components/animations/TerminalEntrance'
 import { Badge } from '@/components/ui/badge'
-import { useColorMode } from '@/hooks/useColorMode'
 import { useLocalizedData } from '@/hooks/useLocalizedData'
 import { useT } from '@/hooks/useT'
 import { useSlot } from '@/templates/hooks'
@@ -13,37 +10,19 @@ import { DEFAULT_SECTIONS } from '@/templates/slots'
 const Home = () => {
   const { t } = useT()
   const { experience, institutionLogos, news, research, siteConfig } = useLocalizedData()
-  const { colorMode } = useColorMode()
-  const isDark = colorMode === 'dark'
+  const sectionOrder = siteConfig.sections ?? DEFAULT_SECTIONS
+  const sortedNews = [...news].sort((a, b) =>
+    (b.sortDate ?? b.date ?? '').localeCompare(a.sortDate ?? a.date ?? ''),
+  )
 
-  const researchLogos = institutionLogos
-  const universityLogos = institutionLogos
-
-  const tc = {
-    line: isDark ? 'rgb(55, 65, 81)' : 'rgb(229, 231, 235)', // gray-700 : gray-200
-    newsBadgeBg: isDark ? 'rgba(154, 230, 180, 0.16)' : 'rgb(220, 252, 231)', // green-900/16 : green-100
-    newsBadgeColor: isDark ? 'rgb(187, 247, 208)' : 'rgb(22, 101, 52)', // green-200 : green-800
-  }
-
-  const cfg = siteConfig as Record<string, unknown>
-  const sectionOrder = (cfg.sections as string[] | undefined) ?? DEFAULT_SECTIONS
-
-  const sortedNews = useMemo(() => {
-    return [...news].sort((a, b) => {
-      if (!a.sortDate && !b.sortDate) return 0
-      if (!a.sortDate) return 1
-      if (!b.sortDate) return -1
-      return b.sortDate.localeCompare(a.sortDate)
-    })
-  }, [news])
-
-  const HeroSection = useSlot('hero')
+  const Hero = useSlot('hero')
   const NewsDisplay = useSlot('newsDisplay')
   const Footer = useSlot('footer')
   const Bio = useSlot('bio')
   const Skills = useSlot('skills')
   const Journey = useSlot('journey')
   const Mentorship = useSlot('mentorship')
+  const SelectedProjects = useSlot('selectedProjects')
   const SelectedPublications = useSlot('selectedPublications')
   const Talks = useSlot('talks')
   const Teaching = useSlot('teaching')
@@ -55,22 +34,13 @@ const Home = () => {
     switch (sectionId as SlotName) {
       case 'accomplishments':
         return (
-          <div className="w-full" key={key}>
-            <div className="max-w-full lg:max-w-7xl px-2 md:px-4 lg:px-8 mx-auto">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="bg-cyan-400 rounded-full flex-shrink-0 h-0.5 w-5" />
-                <h3 className="text-base md:text-lg font-semibold">{t('home.awardsAndHonors')}</h3>
-                <Badge
-                  className="font-mono text-[10px] border-none"
-                  style={{ backgroundColor: tc.newsBadgeBg, color: tc.newsBadgeColor }}
-                >
-                  {t('home.awards')}
-                </Badge>
-                <div className="flex-1 h-px" style={{ backgroundColor: tc.line }} />
-              </div>
+          <section key={key}>
+            <div className="mb-4 flex items-center gap-3">
+              <h2 className="text-2xl font-bold tracking-tight">{t('home.awardsAndHonors')}</h2>
+              <Badge className="font-mono text-xs">{t('home.awards')}</Badge>
             </div>
             <Accomplishments />
-          </div>
+          </section>
         )
       case 'bio':
         return <Bio key={key} />
@@ -80,13 +50,13 @@ const Home = () => {
         return <Footer key={key} />
       case 'hero':
         return (
-          <HeroSection
+          <Hero
             avatar={siteConfig.avatar ?? ''}
             education={experience.education.courses}
-            educationLogos={universityLogos}
+            educationLogos={institutionLogos}
             key={key}
             research={research.currentResearch}
-            researchLogos={researchLogos}
+            researchLogos={institutionLogos}
           />
         )
       case 'journey':
@@ -94,24 +64,9 @@ const Home = () => {
       case 'mentorship':
         return <Mentorship key={key} />
       case 'newsDisplay':
-        return (
-          <div className="w-full" key={key}>
-            <div className="max-w-full lg:max-w-7xl px-2 md:px-4 lg:px-8 mx-auto">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="bg-cyan-400 rounded-full flex-shrink-0 h-0.5 w-5" />
-                <h3 className="text-base md:text-lg font-semibold">{t('home.recentUpdates')}</h3>
-                <Badge
-                  className="font-mono text-[10px] border-none"
-                  style={{ backgroundColor: tc.newsBadgeBg, color: tc.newsBadgeColor }}
-                >
-                  {t('home.news')}
-                </Badge>
-                <div className="flex-1 h-px" style={{ backgroundColor: tc.line }} />
-              </div>
-              <NewsDisplay news={sortedNews} />
-            </div>
-          </div>
-        )
+        return sortedNews.length > 0 && <NewsDisplay key={key} news={sortedNews} />
+      case 'selectedProjects':
+        return <SelectedProjects key={key} />
       case 'selectedPublications':
         return <SelectedPublications key={key} />
       case 'skills':
@@ -127,10 +82,8 @@ const Home = () => {
 
   return (
     <TerminalEntrance path="home">
-      <div className="w-full">
-        <div className="flex flex-col gap-8 md:gap-12 lg:gap-16 w-full py-4 md:py-8">
-          {sectionOrder.map((sectionId, index) => renderSection(sectionId, index))}
-        </div>
+      <div className="profile-home mx-auto flex w-full max-w-7xl flex-col gap-8 px-1 py-6 sm:gap-10 sm:px-3 sm:py-9 lg:px-8">
+        {sectionOrder.map(renderSection)}
       </div>
     </TerminalEntrance>
   )

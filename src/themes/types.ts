@@ -4,7 +4,7 @@ import type { ProjectItem } from '@/types'
 
 /**
  * Visual identity for one project category card.
- * Includes colours, gradient stripe, icon, display label, and sample command.
+ * Includes colours, icon, display label, and sample command.
  */
 export interface CatTheme {
   bg: string
@@ -14,7 +14,6 @@ export interface CatTheme {
   glow: string
   icon: ComponentType<SVGProps<SVGSVGElement>>
   label: string
-  stripe: string
 }
 
 /**

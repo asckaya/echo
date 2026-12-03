@@ -1,99 +1,42 @@
-import React from 'react'
+import { GraduationCap, Mail, MapPin } from 'lucide-react'
 
-import DynamicIcon from '@/components/ui/DynamicIcon'
-import { useColorMode } from '@/hooks/useColorMode'
 import { useLocalizedData } from '@/hooks/useLocalizedData'
 import { useT } from '@/hooks/useT'
 
-const ContactSection: React.FC = () => {
+const ContactSection = () => {
   const { t } = useT()
   const { siteOwner } = useLocalizedData()
-  const { colorMode } = useColorMode()
-  const isDark = colorMode === 'dark'
+  const { academicEmail, email, location } = siteOwner.contact
 
-  const tc = {
-    line: isDark ? 'rgb(55, 65, 81)' : 'rgb(229, 231, 235)', // gray-700 : gray-200
-    link: isDark ? 'rgb(229, 231, 235)' : 'rgb(55, 65, 81)', // gray-200 : gray-700
-    text: isDark ? 'rgb(156, 163, 175)' : 'rgb(75, 85, 99)', // gray-400 : gray-600
-  }
+  const contacts = [
+    { icon: GraduationCap, label: t('contact.academicEmail'), mail: true, value: academicEmail },
+    { icon: Mail, label: t('contact.email'), mail: true, value: email },
+    { icon: MapPin, label: t('contact.location'), mail: false, value: location },
+  ].filter((item) => item.value)
 
-  const items = [
-    siteOwner.contact.email && {
-      href: `mailto:${siteOwner.contact.email}`,
-      icon: 'FaEnvelope',
-      label: t('contact.email'),
-      value: siteOwner.contact.email,
-    },
-    siteOwner.contact.academicEmail && {
-      href: `mailto:${siteOwner.contact.academicEmail}`,
-      icon: 'FaGraduationCap',
-      label: t('contact.academicEmail'),
-      value: siteOwner.contact.academicEmail,
-    },
-    siteOwner.contact.location && {
-      icon: 'FaMapMarkerAlt',
-      label: t('contact.location'),
-      value: siteOwner.contact.location,
-    },
-    siteOwner.social.github && {
-      href: siteOwner.social.github,
-      icon: 'FaGithub',
-      label: 'GitHub',
-      value: siteOwner.social.github,
-    },
-    siteOwner.social.linkedin && {
-      href: siteOwner.social.linkedin,
-      icon: 'FaLinkedin',
-      label: 'LinkedIn',
-      value: 'LinkedIn',
-    },
-    siteOwner.social.googleScholar && {
-      href: siteOwner.social.googleScholar,
-      icon: 'SiGooglescholar',
-      label: 'Scholar',
-      value: 'Google Scholar',
-    },
-  ].filter(Boolean) as { href?: string; icon: string; label: string; value: string }[]
-
-  if (items.length === 0) return null
+  if (contacts.length === 0) return null
 
   return (
-    <section className="w-full">
-      <div className="max-w-full lg:max-w-7xl px-2 md:px-4 lg:px-8 mx-auto">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="bg-cyan-400 rounded-full flex-shrink-0 h-0.5 w-5" />
-          <h3 className="text-base md:text-lg font-semibold">{t('about.contact')}</h3>
-          <div className="flex-1 h-px" style={{ backgroundColor: tc.line }} />
-        </div>
-        <div className="flex flex-col gap-2">
-          {items.map((item) => (
-            <div className="flex items-center gap-3" key={item.label}>
-              <DynamicIcon
-                className="h-3.5 w-3.5"
-                name={item.icon}
-                style={{ color: 'rgb(34, 211, 238)' }} // cyan-400
-              />
-              <span className="text-xs min-w-[60px]" style={{ color: tc.text }}>
-                {item.label}
-              </span>
-              {item.href ? (
-                <a
-                  className="font-mono text-xs no-underline transition-colors hover:text-cyan-400"
-                  href={item.href}
-                  rel="noopener noreferrer"
-                  style={{ color: tc.link }}
-                  target="_blank"
-                >
-                  {item.value}
-                </a>
-              ) : (
-                <span className="font-mono text-xs" style={{ color: tc.link }}>
-                  {item.value}
-                </span>
-              )}
-            </div>
-          ))}
-        </div>
+    <section aria-labelledby="contact-title">
+      <h2 className="mb-4 text-2xl font-bold tracking-tight" id="contact-title">
+        {t('contact.title')}
+      </h2>
+      <div className="flex flex-wrap gap-x-8 gap-y-4 rounded-xl border border-border bg-card px-4 py-5 sm:px-5">
+        {contacts.map(({ icon: Icon, label, mail, value }) => (
+          <div className="flex min-w-0 items-start gap-2 text-sm" key={label}>
+            <Icon aria-label={label} className="mt-0.5 size-4 shrink-0 text-primary" />
+            {mail ? (
+              <a
+                className="break-all font-medium text-foreground hover:text-primary hover:underline"
+                href={`mailto:${value ?? ''}`}
+              >
+                {value}
+              </a>
+            ) : (
+              <span className="text-muted-foreground">{value}</span>
+            )}
+          </div>
+        ))}
       </div>
     </section>
   )

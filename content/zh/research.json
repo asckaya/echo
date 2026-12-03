@@ -3,6 +3,7 @@
     {
       "lab": "开源社区",
       "emoji": "🛠️",
+      "icon": "git-fork",
       "advisor": "社区探索者",
       "focus": "喜欢在社区到处玩玩具，研究各种 TUI, Agent, CLI 工具。",
       "link": "#"
@@ -10,6 +11,7 @@
     {
       "lab": "滴滴 L Lab",
       "emoji": "🚗",
+      "icon": "brain-circuit",
       "advisor": "算法研究员",
       "focus": "研究大模型算法/Agent，以及相关的基础设施 (Infra)。",
       "link": "#"

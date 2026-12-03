@@ -53,6 +53,12 @@ declare module '@/paraglide/messages' {
   export const about_awardsSpanning: MessageFunction
   export const about_categories: MessageFunction
   export const home_recentUpdates: MessageFunction
+  export const home_currentResearch: MessageFunction
+  export const home_allProjects: MessageFunction
+  export const home_email: MessageFunction
+  export const home_expandFigure: MessageFunction
+  export const home_selectedProjects: MessageFunction
+  export const publications_underReview: MessageFunction
   export const home_news: MessageFunction
   export const home_awardsAndHonors: MessageFunction
   export const home_awards: MessageFunction

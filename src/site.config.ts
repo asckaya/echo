@@ -11,15 +11,6 @@ export function getLocalizedGithubUsername(lang: string) {
   return cfg.social?.github.split('/').pop() ?? ''
 }
 
-/** Get site config for a given language */
-export function getLocalizedSiteConfig(lang: string) {
-  const raw = lang === 'zh' ? siteJsonZh : siteJson
-  return raw as z.infer<typeof SiteConfigSchema>
-}
-
-/** Selected publication IDs as a Set for fast lookup */
-export const selectedPublicationIds = new Set<string>(siteJson.selectedPublicationIds)
-
 /** Get hero social icons for a specific language */
 export function getLocalizedHeroSocialIcons(lang: string) {
   const cfg = getLocalizedSiteConfig(lang)
@@ -47,6 +38,12 @@ export function getLocalizedNavItems(lang: string) {
     ...(f.guide ? [{ labelKey: 'nav.guide', path: '/guide' }] : []),
     ...(f.about ? [{ labelKey: 'nav.about', path: '/about' }] : []),
   ] as const
+}
+
+/** Get site config for a given language */
+export function getLocalizedSiteConfig(lang: string) {
+  const raw = lang === 'zh' ? siteJsonZh : siteJson
+  return raw as z.infer<typeof SiteConfigSchema>
 }
 
 /** Build a siteOwner-like object for a given language */

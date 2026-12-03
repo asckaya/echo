@@ -350,12 +350,11 @@ const Articles: React.FC = () => {
                                 <Collapsible open={isExpanded}>
                                   <CollapsibleContent>
                                     <div
-                                      className="px-3 md:px-4 lg:px-8 py-3 border-l-2 mb-2"
+                                      className="px-3 md:px-4 lg:px-8 py-3 mb-2"
                                       style={{
                                         backgroundColor: isDark
                                           ? 'rgba(76,86,106,0.1)'
                                           : 'rgba(203,213,225,0.15)',
-                                        borderColor: ct.fg(isDark),
                                       }}
                                     >
                                       {/* Summary */}

@@ -2,11 +2,11 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { Command } from 'cmdk'
 import {
   BookOpen,
-  Briefcase,
   FileText,
   FolderCode,
   Home,
   Languages,
+  Milestone,
   Moon,
   Palette,
   Sun,
@@ -409,7 +409,7 @@ export const CommandPalette: React.FC = () => {
                       })
                     }
                   >
-                    <Briefcase className="w-4 h-4" />
+                    <Milestone className="w-4 h-4" />
                     <span>{t('nav.experience')}</span>
                   </Command.Item>
                   <Command.Item

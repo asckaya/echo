@@ -39,7 +39,6 @@ export const nordTheme: ThemeDefinition = {
       glow: dk ? 'rgba(107,213,156,0.25)' : 'rgba(47,158,106,0.12)',
       icon: BarChart3,
       label: 'DATA / ML',
-      stripe: 'linear-gradient(180deg,#6bd59c,transparent)',
     },
     healthcare: {
       bg: dk ? '#2e2327' : '#fff0f0',
@@ -49,7 +48,6 @@ export const nordTheme: ThemeDefinition = {
       glow: dk ? 'rgba(255,128,128,0.25)' : 'rgba(192,64,64,0.12)',
       icon: Activity,
       label: 'HEALTHCARE',
-      stripe: 'linear-gradient(180deg,#ff8080,transparent)',
     },
     nlp: {
       bg: dk ? '#2e2334' : '#ffeef6',
@@ -59,7 +57,6 @@ export const nordTheme: ThemeDefinition = {
       glow: dk ? 'rgba(255,128,191,0.25)' : 'rgba(176,68,122,0.12)',
       icon: Brain,
       label: 'NLP / AI',
-      stripe: 'linear-gradient(180deg,#ff80bf,transparent)',
     },
     robotics: {
       bg: dk ? '#2b2440' : '#f3eaff',
@@ -69,7 +66,6 @@ export const nordTheme: ThemeDefinition = {
       glow: dk ? 'rgba(179,128,255,0.25)' : 'rgba(122,68,192,0.12)',
       icon: Bot,
       label: 'ROBOTICS',
-      stripe: 'linear-gradient(180deg,#b380ff,transparent)',
     },
     tooling: {
       bg: dk ? '#223235' : '#eaffff',
@@ -79,7 +75,6 @@ export const nordTheme: ThemeDefinition = {
       glow: dk ? 'rgba(127,238,238,0.25)' : 'rgba(42,169,169,0.12)',
       icon: Wrench,
       label: 'TOOLING',
-      stripe: 'linear-gradient(180deg,#7feeee,transparent)',
     },
     'web-app': {
       bg: dk ? '#2e2c2b' : '#fff2e9',
@@ -89,7 +84,6 @@ export const nordTheme: ThemeDefinition = {
       glow: dk ? 'rgba(255,182,128,0.25)' : 'rgba(194,116,53,0.12)',
       icon: Globe,
       label: 'WEB / APP',
-      stripe: 'linear-gradient(180deg,#ffb680,transparent)',
     },
   }),
 

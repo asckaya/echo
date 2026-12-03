@@ -100,7 +100,6 @@ const createCategoryThemes = (dk: boolean) => ({
     glow: `rgba(167, 192, 128, ${dk ? '0.2' : '0.1'})`,
     icon: BarChart3,
     label: 'DATA / ML',
-    stripe: `linear-gradient(180deg, ${dk ? everforestDarkColors.green : everforestLightColors.green}, transparent)`,
   },
   healthcare: {
     bg: dk ? 'rgba(131, 192, 146, 0.05)' : '#f2faf4',
@@ -110,7 +109,6 @@ const createCategoryThemes = (dk: boolean) => ({
     glow: `rgba(131, 192, 146, ${dk ? '0.2' : '0.1'})`,
     icon: Activity,
     label: 'HEALTHCARE',
-    stripe: `linear-gradient(180deg, ${dk ? everforestDarkColors.aqua : everforestLightColors.aqua}, transparent)`,
   },
   nlp: {
     bg: dk ? 'rgba(230, 126, 128, 0.05)' : '#fef4f4',
@@ -120,7 +118,6 @@ const createCategoryThemes = (dk: boolean) => ({
     glow: `rgba(230, 126, 128, ${dk ? '0.2' : '0.1'})`,
     icon: Brain,
     label: 'NLP / AI',
-    stripe: `linear-gradient(180deg, ${dk ? everforestDarkColors.red : everforestLightColors.red}, transparent)`,
   },
   robotics: {
     bg: dk ? 'rgba(214, 153, 182, 0.05)' : '#fdf4f8',
@@ -130,7 +127,6 @@ const createCategoryThemes = (dk: boolean) => ({
     glow: `rgba(214, 153, 182, ${dk ? '0.2' : '0.1'})`,
     icon: Bot,
     label: 'ROBOTICS',
-    stripe: `linear-gradient(180deg, ${dk ? everforestDarkColors.purple : everforestLightColors.purple}, transparent)`,
   },
   tooling: {
     bg: dk ? 'rgba(230, 152, 117, 0.05)' : '#fff6f2',
@@ -140,7 +136,6 @@ const createCategoryThemes = (dk: boolean) => ({
     glow: `rgba(230, 152, 117, ${dk ? '0.2' : '0.1'})`,
     icon: Wrench,
     label: 'TOOLING',
-    stripe: `linear-gradient(180deg, ${dk ? everforestDarkColors.orange : everforestLightColors.orange}, transparent)`,
   },
   'web-app': {
     bg: dk ? 'rgba(127, 187, 179, 0.05)' : '#f4fbf9',
@@ -150,7 +145,6 @@ const createCategoryThemes = (dk: boolean) => ({
     glow: `rgba(127, 187, 179, ${dk ? '0.2' : '0.1'})`,
     icon: Globe,
     label: 'WEB / APP',
-    stripe: `linear-gradient(180deg, ${dk ? everforestDarkColors.blue : everforestLightColors.blue}, transparent)`,
   },
 })
 

@@ -176,6 +176,12 @@
     animation: crt-flicker 0.15s infinite;
   }
 
+  @media (max-width: 639px) {
+    .light.crt-active:has(.profile-home) body::before {
+      opacity: 0.34;
+    }
+  }
+
   .crt-active .font-mono,
   .crt-active .terminal-shell,
   .crt-active h1,
@@ -184,17 +190,21 @@
   .crt-active p,
   .crt-active span,
   .crt-active a {
-    text-shadow: 0 0 1px currentColor, 0 0 3px rgba(var(--accent-color), 0.3);
+    text-shadow:
+      0 0 1px currentColor,
+      0 0 3px rgba(var(--accent-color), 0.3);
   }
 
   /* Subtly distort the shell panel to mimic tube glass */
   .crt-active .terminal-shell {
     transform: perspective(1000px) rotateX(0.5deg) rotateY(-0.2deg) scale(0.995);
-    box-shadow: 
+    box-shadow:
       inset 0 0 40px rgba(0, 0, 0, 0.6),
       0 12px 40px rgba(0, 0, 0, 0.5),
       inset 0 0 2px rgba(255, 255, 255, 0.05);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition:
+      transform 0.3s ease,
+      box-shadow 0.3s ease;
   }
 
   @keyframes crt-flicker {
@@ -240,10 +250,14 @@
   /* Accessibility fallback: Use simple opacity fade instead of clip-path if user/system prefers reduced motion */
   @media (prefers-reduced-motion: reduce) {
     @keyframes fade-out {
-      to { opacity: 0; }
+      to {
+        opacity: 0;
+      }
     }
     @keyframes fade-in {
-      from { opacity: 0; }
+      from {
+        opacity: 0;
+      }
     }
     ::view-transition-old(root) {
       animation: fade-out 0.2s ease both !important;

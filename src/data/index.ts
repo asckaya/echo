@@ -15,6 +15,7 @@ import {
   TalksJsonSchema,
   TeachingJsonSchema,
 } from '@/schemas'
+import { withBase } from '@/utils/asset'
 
 // --- Content Globbing (Must use static string literals for Vite) ---
 const enGlobs = {
@@ -103,6 +104,7 @@ const build = (lang: 'en' | 'zh') => {
 
   const label = lang.toUpperCase()
   const expParsed = parseContent(ExperienceJsonSchema, raw.exp, `experience.json [${label}]`)
+  const logos = parseContent(LogosJsonSchema, raw.logos, `logos.json [${label}]`)
 
   return {
     about: collectMd(globs.about, AboutFrontmatterSchema, `about.mdx [${label}]`)[0] as About,
@@ -117,7 +119,12 @@ const build = (lang: 'en' | 'zh') => {
       reviewing: expParsed.reviewing,
     },
     experienceTimeline: expParsed.timeline,
-    institutionLogos: parseContent(LogosJsonSchema, raw.logos, `logos.json [${label}]`),
+    institutionLogos: Object.fromEntries(
+      Object.entries(logos).map(([name, url]) => [
+        name,
+        url.startsWith('/') && !url.startsWith('//') ? (withBase(url) ?? url) : url,
+      ]),
+    ),
     news: parseContent(NewsJsonSchema, raw.news, `news.json [${label}]`),
     projects: collectMd(
       globs.projects,
@@ -157,7 +164,9 @@ export const getPublicationStats = (p: Publication[]): PublicationStats => {
   }
   p.forEach((x) => {
     stats.byYear[x.year] = (stats.byYear[x.year] ?? 0) + 1
-    stats.byVenue[x.venueType] = (stats.byVenue[x.venueType] ?? 0) + 1
+    if (x.status !== 'under-review') {
+      stats.byVenue[x.venueType] = (stats.byVenue[x.venueType] ?? 0) + 1
+    }
     if (x.isFirstAuthor) stats.firstAuthor++
     if (x.links.code) stats.withCode++
   })

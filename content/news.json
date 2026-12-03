@@ -4,6 +4,23 @@
     "badge": "Accepted",
     "icon": "fa6-solid:file-lines",
     "iconColor": "purple.400",
+    "title": "ZEST-Search accepted at AAAI 2027",
+    "description": "Our work on training tool-efficient search agents has been accepted to the Main Technical Track. I am the second author.",
+    "date": "2026-12",
+    "sortDate": "2026-12-01",
+    "links": [
+      {
+        "text": "arXiv",
+        "url": "https://arxiv.org/abs/2610.39682",
+        "icon": "fa6-solid:arrow-up-right-from-square"
+      }
+    ]
+  },
+  {
+    "type": "publication",
+    "badge": "Accepted",
+    "icon": "fa6-solid:file-lines",
+    "iconColor": "purple.400",
     "title": "Paper accepted at SIGKDD 2026 (CCF-A)",
     "description": "Our paper 'Compress the Easy, Explore the Hard: Difficulty-Aware Entropy Regularization for Efficient LLM Reasoning' (CEEH) has been accepted at SIGKDD 2026 (Co-First Author).",
     "date": "2026-02",
@@ -15,28 +32,6 @@
         "icon": "fa6-solid:arrow-up-right-from-square"
       }
     ]
-  },
-  {
-    "type": "publication",
-    "badge": "Under Review",
-    "icon": "fa6-solid:file-lines",
-    "iconColor": "cyan.400",
-    "title": "New paper submitted to AAAI 2027",
-    "description": "Our work 'Rethinking Normalization Placement for LLMs: Post-Norm under Curriculum Depth Growing' has been submitted to AAAI 2027 (First Author).",
-    "date": "2026-02",
-    "sortDate": "2026-02-10",
-    "links": []
-  },
-  {
-    "type": "project",
-    "badge": "Internship",
-    "icon": "fa6-solid:code",
-    "iconColor": "green.400",
-    "title": "Unified Agent Training Framework @ DiDi L Lab",
-    "description": "Built multi-role weight-sharing Agent RL framework based on Verl for DiDi's AI assistant 'Xiao Di', outperforming DeepSeek-V3.1 (671B) on GLM4-Flash (30B) with 10x less compute.",
-    "date": "2025-07",
-    "sortDate": "2025-07-01",
-    "links": []
   },
   {
     "type": "publication",
@@ -56,4 +51,3 @@
     ]
   }
 ]
-

@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { BookOpen, Briefcase, Code, Compass, FileText, Languages, Menu, Monitor, Moon, Sun, Terminal, User, X } from 'lucide-react'
+import { BookOpen, Code, Compass, FileText, Languages, Menu, Milestone, Monitor, Moon, Sun, Terminal, User, X } from 'lucide-react'
 import React, { useState } from 'react'
 
 import { MotionHover } from '@/components/animations/MotionList'
@@ -21,7 +21,7 @@ const getNavIcon = (path: string) => {
     case '/articles':
       return FileText
     case '/experience':
-      return Briefcase
+      return Milestone
     case '/guide':
       return Compass
     case '/projects':

@@ -36,6 +36,7 @@ const SiteConfigSchema = z.object({
   features: z.any().optional(),
   name: NameSchema,
   sections: z.array(z.string()).optional(),
+  selectedProjectSlugs: z.array(z.string()).optional(),
   selectedPublicationIds: z.array(z.string()).optional(),
   social: z.any().optional(),
   tagline: z.string().optional(),

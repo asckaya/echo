@@ -1,7 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { m } from 'framer-motion'
-import { memo } from 'react'
+import { m, useReducedMotion } from 'framer-motion'
+import { memo, useEffect, useState } from 'react'
 
+import type { HeroSlotProps } from '@/templates/slots'
+
+import { HeroAffiliations } from '@/components/sections/HeroAffiliations'
 import DynamicIcon from '@/components/ui/DynamicIcon'
 import { TerminalShell } from '@/components/ui/TerminalShell'
 import {
@@ -10,43 +13,87 @@ import {
   StatusSegment,
   StatusSeparator,
   TerminalDivider,
-  TerminalSectionTitle,
 } from '@/components/ui/TerminalSyntax'
 import { useLocalizedData } from '@/hooks/useLocalizedData'
+import { useT } from '@/hooks/useT'
 import { cn } from '@/lib/utils'
 import * as messages from '@/paraglide/messages'
 import { withBase } from '@/utils/asset'
 
 const MotionBox = m.div
-const MotionText = m.p
+const MotionHeading = m.h1
 const MotionSpan = m.span
-
-interface EducationItem {
-  course: string
-  institution: string
-  year: string
-}
 
 interface GitHubUser {
   followers: number
   public_repos: number
 }
 
-// Hero Section Component
-interface HeroSectionProps {
-  avatar: string
-  education?: EducationItem[]
-  educationLogos?: Record<string, string>
-  research?: ResearchItem[]
-  researchLogos?: Record<string, string>
-}
+function HeroSubtitle({ subtitles }: { subtitles: string[] }) {
+  const reduceMotion = useReducedMotion()
+  const [index, setIndex] = useState(0)
+  const rotate = !reduceMotion && subtitles.length > 1
+  const activeIndex = rotate ? index % subtitles.length : 0
 
-interface ResearchItem {
-  advisor?: string
-  emoji: string
-  focus: string
-  lab: string
-  link: string
+  useEffect(() => {
+    if (!rotate) return
+
+    const timer = window.setInterval(() => {
+      setIndex((previous) => (previous + 1) % subtitles.length)
+    }, 2000)
+
+    return () => window.clearInterval(timer)
+  }, [rotate, subtitles.length])
+
+  if (subtitles.length === 0) return null
+
+  return (
+    <div
+      className="grid w-full grid-cols-[minmax(0,1fr)] text-sm leading-6 md:text-base"
+      id="profile-subtitle"
+    >
+      {/* Overlap the rows so line wraps contribute to the shared height. */}
+      {(rotate ? subtitles : subtitles.slice(0, 1)).map((subtitle, position) => {
+        const active = position === activeIndex
+
+        return (
+          <div
+            aria-hidden={!active}
+            className={cn(
+              'col-start-1 row-start-1 flex flex-wrap content-center items-center justify-center gap-x-2 gap-y-0.5 lg:justify-start',
+              !active && 'invisible',
+            )}
+            key={position}
+          >
+            <span className="inline-flex items-center gap-2 text-muted-foreground">
+              <span aria-hidden="true">
+                <CommandPrompt className="mr-0" />
+              </span>
+              {messages.hero_sometimesI()}
+            </span>
+            <span className="inline-flex max-w-full items-center gap-1.5">
+              <MotionSpan
+                animate={{ opacity: 1, transform: 'translateY(0)' }}
+                className="min-w-0 text-center font-bold text-cyan-400 lg:text-left"
+                initial={rotate && active ? { opacity: 0, transform: 'translateY(0.35em)' } : false}
+                key={active ? 'visible' : 'hidden'}
+                transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+              >
+                {subtitle}
+              </MotionSpan>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'h-4 w-1.5 shrink-0 bg-cyan-400',
+                  active && 'motion-safe:animate-blink',
+                )}
+              />
+            </span>
+          </div>
+        )
+      })}
+    </div>
+  )
 }
 
 const HeroSection = memo(
@@ -56,11 +103,13 @@ const HeroSection = memo(
     educationLogos = {},
     research = [],
     researchLogos = {},
-  }: HeroSectionProps) => {
-    const { heroSocialIcons, siteConfig, siteOwner } = useLocalizedData()
+  }: HeroSlotProps) => {
+    const { about, heroSocialIcons, siteConfig, siteOwner } = useLocalizedData()
+    const { t } = useT()
+    const reduceMotion = useReducedMotion()
+    const email = siteOwner.contact.academicEmail ?? siteOwner.contact.email
 
-    // Example of TanStack Query: Fetching GitHub info
-    const { data: githubData } = useQuery<GitHubUser | null>({
+    const { data: githubData, isError } = useQuery<GitHubUser | null>({
       queryFn: async () => {
         const username = siteOwner.social.github.split('/').pop()
         if (!username) return null
@@ -73,253 +122,143 @@ const HeroSection = memo(
     })
 
     return (
-      <div className="py-4 md:py-6 lg:py-8 w-full">
-        <div className="max-w-full lg:max-w-7xl px-2 md:px-4 lg:px-8 mx-auto">
-          <TerminalShell
-            bodyClassName="p-4 md:p-6 lg:p-8"
-            rainbowHeight="4px"
-            rainbowOpacity={0.8}
-            showRainbow
-            statusBar={
-              <>
-                <StatusGroup>
-                  <StatusSegment dotColor="text-green-400" value="System Online" />
-                  <StatusSeparator />
-                  <StatusSegment
-                    label="Github:"
-                    value={
-                      githubData
-                        ? `${githubData.public_repos.toString()} repos · ${githubData.followers.toString()} followers`
-                        : 'loading...'
-                    }
-                  />
-                </StatusGroup>
-                <StatusGroup>
-                  <StatusSegment value="UTF-8" />
-                  <StatusSeparator />
-                  <StatusSegment value="main*" valueClassName="text-cyan-400" />
-                </StatusGroup>
-              </>
-            }
-            title={`${siteOwner.terminalUsername}@${siteOwner.terminalHostname} — zsh — 80x24`}
-          >
-            <div className="flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-12">
-              <div className="flex flex-col items-center lg:items-start flex-1 gap-4 w-full">
-                <MotionText
-                  animate={{ opacity: 1 }}
-                  className={cn(
-                    'flex flex-wrap lg:flex-nowrap items-center justify-center lg:justify-start',
-                    'text-xl md:text-2xl lg:text-4xl font-bold leading-tight mb-2 text-foreground w-full',
-                    'text-center lg:text-left',
-                  )}
-                  initial={{ opacity: 0 }}
-                  transition={{ duration: 0.8 }}
-                >
+      <section aria-labelledby="profile-name" className="w-full">
+        <TerminalShell
+          bodyClassName="p-4 md:p-6 lg:p-8"
+          rainbowHeight="4px"
+          rainbowOpacity={0.8}
+          showRainbow
+          statusBar={
+            <>
+              <StatusGroup>
+                <StatusSegment dotColor="text-green-400" value="System Online" />
+                <StatusSeparator />
+                <StatusSegment
+                  label="Github:"
+                  value={
+                    githubData
+                      ? `${githubData.public_repos.toString()} repos · ${githubData.followers.toString()} followers`
+                      : isError
+                        ? '—'
+                        : 'loading…'
+                  }
+                />
+              </StatusGroup>
+              <StatusGroup>
+                <StatusSegment value="UTF-8" />
+                <StatusSeparator />
+                <StatusSegment value="main*" valueClassName="text-cyan-400" />
+              </StatusGroup>
+            </>
+          }
+          title={`${siteOwner.terminalUsername}@${siteOwner.terminalHostname} — zsh — 80x24`}
+        >
+          <div className="flex flex-col items-center justify-between gap-4 lg:flex-row lg:gap-12">
+            <div className="order-2 flex w-full min-w-0 flex-1 flex-col items-center gap-3 lg:order-none lg:items-start">
+              <MotionHeading
+                animate={{ opacity: 1 }}
+                className={cn(
+                  'flex flex-wrap lg:flex-nowrap items-center justify-center lg:justify-start',
+                  'text-xl md:text-2xl lg:text-4xl font-bold leading-tight mb-2 text-foreground w-full',
+                  'text-center lg:text-left',
+                )}
+                id="profile-name"
+                initial={{ opacity: 0 }}
+                transition={{ duration: 0.8 }}
+              >
+                <span aria-hidden="true">
                   <CommandPrompt className="md:text-2xl lg:text-4xl" />
+                </span>
+                <MotionSpan
+                  animate={{ width: 'auto' }}
+                  className="inline-block overflow-hidden whitespace-nowrap mr-2"
+                  initial={{ width: 0 }}
+                  transition={{ delay: 0.1, duration: 0.5 }}
+                >
+                  {messages.hero_greeting()}
+                </MotionSpan>
+                <MotionSpan
+                  animate={{ opacity: 1 }}
+                  className="flex items-center gap-1 font-mono text-cyan-400"
+                  initial={{ opacity: 0 }}
+                  transition={{ delay: 0.6, duration: 0.2 }}
+                >
                   <MotionSpan
                     animate={{ width: 'auto' }}
-                    className="inline-block overflow-hidden whitespace-nowrap mr-2"
+                    className="inline-block overflow-hidden whitespace-nowrap"
                     initial={{ width: 0 }}
-                    transition={{ delay: 0.1, duration: 0.5 }}
+                    transition={{ delay: 0.7, duration: 0.3 }}
                   >
-                    {messages.hero_greeting()}
+                    {siteOwner.name.display}
                   </MotionSpan>
-                  <MotionSpan
-                    animate={{ opacity: 1 }}
-                    className="flex items-center gap-1 font-mono text-cyan-400"
-                    initial={{ opacity: 0 }}
-                    transition={{ delay: 0.6, duration: 0.2 }}
-                  >
-                    <MotionSpan
-                      animate={{ width: 'auto' }}
-                      className="inline-block overflow-hidden whitespace-nowrap"
-                      initial={{ width: 0 }}
-                      transition={{ delay: 0.7, duration: 0.3 }}
-                    >
-                      {siteOwner.name.display}
-                    </MotionSpan>
-                  </MotionSpan>
-                </MotionText>
+                </MotionSpan>
+              </MotionHeading>
 
-                <div className="flex flex-row flex-wrap items-center justify-center lg:justify-start gap-2 mb-4 w-full font-mono">
-                  <CommandPrompt className="text-sm md:text-base" />
-                  <p className="text-muted-foreground text-sm md:text-base">
-                    {messages.hero_sometimesI()}
+              <HeroSubtitle subtitles={siteOwner.rotatingSubtitles} />
+
+              <TerminalDivider className="my-2" />
+
+              <HeroAffiliations
+                education={education}
+                educationLogos={educationLogos}
+                research={research}
+                researchLogos={researchLogos}
+              />
+
+              <TerminalDivider className="my-2" />
+
+              {/* Welcome + contact */}
+              <div className="flex flex-col lg:flex-row items-center gap-4 w-full">
+                <div className="flex items-start gap-2 flex-1">
+                  <span className="text-cyan-400 font-bold text-xs mt-0.5">{'>'}</span>
+                  <p className="text-muted-foreground text-[11px] md:text-xs italic leading-relaxed text-center lg:text-left opacity-80">
+                    {about.researchTitle ?? siteConfig.tagline}
                   </p>
-                  <div className="h-[20px] md:h-[24px] lg:h-[30px] overflow-hidden">
-                    <MotionBox
-                      animate={{ y: [0, -20, -40, -60, -80, -100, 0] }}
-                      transition={{
-                        duration: 8,
-                        ease: 'linear',
-                        repeat: Infinity,
-                        times: [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9],
-                      }}
-                    >
-                      {siteOwner.rotatingSubtitles.map((text, index) => (
-                        <p
-                          className="text-cyan-400 font-bold h-[20px] md:h-[24px] lg:h-[30px] text-sm md:text-base"
-                          key={index}
-                        >
-                          {text}
-                        </p>
-                      ))}
-                    </MotionBox>
-                  </div>
-                  <span className="inline-block w-2 h-5 bg-cyan-400 animate-blink ml-1" />
                 </div>
-
-                <TerminalDivider className="my-2" />
-
-                {/* Research & Education compact section */}
-                {(research.length > 0 || education.length > 0) && (
-                  <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 w-full mt-2">
-                    {research.length > 0 && (
-                      <div className="flex flex-col items-start gap-3 flex-1">
-                        <TerminalSectionTitle>Current Research</TerminalSectionTitle>
-                        {research.map((item, index) => {
-                          const logo = researchLogos[item.lab]
-                          return (
-                            <a
-                              className="w-full no-underline hover:no-underline group"
-                              href={item.link}
-                              key={index}
-                              rel="noopener noreferrer"
-                              target="_blank"
-                            >
-                              <div className="flex flex-row items-center bg-secondary/10 group-hover:bg-secondary/30 rounded-lg gap-3 p-3 transition-all duration-200 border border-transparent hover:border-cyan-400/30">
-                                {logo ? (
-                                  <img
-                                    alt={item.lab}
-                                    className="rounded-md flex-shrink-0 h-8 w-8 object-contain bg-white/5 p-1"
-                                    src={logo}
-                                  />
-                                ) : (
-                                  <div className="flex items-center justify-center bg-accent rounded-md flex-shrink-0 h-8 w-8 text-lg">
-                                    {item.emoji}
-                                  </div>
-                                )}
-                                <div className="flex flex-col items-start flex-1 gap-0.5">
-                                  <p className="text-foreground text-xs md:text-sm font-bold leading-tight group-hover:text-cyan-400 transition-colors">
-                                    {item.lab}
-                                  </p>
-                                  <p className="text-muted-foreground text-[10px] md:text-xs leading-tight opacity-70">
-                                    {item.advisor ? `w/ ${item.advisor}` : item.focus}
-                                  </p>
-                                </div>
-                              </div>
-                            </a>
-                          )
-                        })}
-                      </div>
-                    )}
-                    {education.length > 0 && (
-                      <div className="flex flex-col items-start gap-3 flex-1">
-                        <TerminalSectionTitle>Education</TerminalSectionTitle>
-                        {education.map((item, index) => {
-                          const logo = educationLogos[item.institution]
-                          return (
-                            <div
-                              className="flex flex-row items-center bg-secondary/5 rounded-lg gap-3 p-3 w-full border border-border/20"
-                              key={index}
-                            >
-                              {logo ? (
-                                <img
-                                  alt={item.institution}
-                                  className="rounded-md flex-shrink-0 h-8 w-8 object-contain bg-white/5 p-1"
-                                  src={logo}
-                                />
-                              ) : (
-                                <div className="flex items-center justify-center bg-accent rounded-md flex-shrink-0 h-8 w-8">
-                                  <span className="text-primary font-bold text-base">
-                                    {item.institution.charAt(0)}
-                                  </span>
-                                </div>
-                              )}
-                              <div className="flex flex-col items-start flex-1 gap-0.5">
-                                <p className="text-foreground text-xs md:text-sm font-bold leading-tight">
-                                  {item.course}
-                                </p>
-                                <p className="text-muted-foreground text-[10px] md:text-xs leading-tight opacity-70">
-                                  {item.institution} · {item.year}
-                                </p>
-                              </div>
-                            </div>
-                          )
-                        })}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                <TerminalDivider />
-
-                {/* Welcome + contact */}
-                <div className="flex flex-col lg:flex-row items-center gap-4 w-full">
-                  <div className="flex items-start gap-2 flex-1">
-                    <span className="text-cyan-400 font-bold text-xs mt-0.5">{'>'}</span>
-                    <p className="text-muted-foreground text-[11px] md:text-xs italic leading-relaxed text-center lg:text-left opacity-80">
-                      {siteConfig.tagline}
-                    </p>
-                  </div>
-                  <div className="flex flex-row flex-shrink-0 gap-4 items-center">
+                <div className="flex flex-row flex-shrink-0 gap-4 items-center">
+                  {email && (
                     <a
                       className="no-underline hover:no-underline group"
-                      href={`mailto:${siteOwner.contact.academicEmail ?? ''}`}
+                      href={`mailto:${email}`}
                       rel="noopener noreferrer"
                       target="_blank"
                     >
                       <div className="flex flex-row items-center group-hover:text-cyan-400 text-muted-foreground gap-2 transition-all duration-150">
                         <DynamicIcon className="h-4 w-4" name="FaEnvelope" />
-                        <span className="font-mono text-xs font-bold">email</span>
+                        <span className="font-mono text-xs font-bold">{t('home.email')}</span>
                       </div>
                     </a>
-                    <span className="text-muted-foreground opacity-20">|</span>
-                    <a
-                      className="no-underline hover:no-underline group"
-                      href={siteOwner.social.linkedin}
-                      rel="noopener noreferrer"
-                      target="_blank"
-                    >
-                      <div className="flex flex-row items-center group-hover:text-cyan-400 text-muted-foreground gap-2 transition-all duration-150">
-                        <DynamicIcon className="h-4 w-4" name="FaLinkedin" />
-                        <span className="font-mono text-xs font-bold">linkedin</span>
-                      </div>
-                    </a>
-                  </div>
+                  )}
                 </div>
               </div>
+            </div>
 
-              <div className="flex flex-col items-center gap-6">
-                <MotionBox
-                  animate={{ opacity: 1, scale: 1 }}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.5 }}
-                >
-                  <div className="relative group">
-                    {/* Animated glow behind avatar */}
-                    <div
-                      className="absolute -inset-1 rounded-2xl blur opacity-20 group-hover:opacity-40 transition duration-1000 group-hover:duration-200 animate-pulse"
-                      style={{ backgroundColor: 'var(--accent-color)' }}
-                    />
-                    <img
-                      alt={siteOwner.name.display}
-                      className="relative rounded-2xl h-[160px] w-[160px] md:h-[200px] md:w-[200px] lg:h-[260px] lg:w-[260px] object-cover border-2 border-border shadow-inner"
-                      src={withBase(`images/${avatar}`)}
-                    />
-                  </div>
-                </MotionBox>
+            <div className="contents lg:flex lg:flex-col lg:items-center lg:gap-5">
+              <MotionBox
+                animate={{ opacity: 1, scale: 1 }}
+                className="order-1 lg:order-none"
+                initial={reduceMotion ? false : { opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.5 }}
+              >
+                <div className="relative group">
+                  {/* Animated glow behind avatar */}
+                  <div
+                    className="absolute -inset-1 rounded-2xl blur opacity-20 group-hover:opacity-40 transition duration-1000 group-hover:duration-200 motion-safe:animate-pulse"
+                    style={{ backgroundColor: 'var(--accent-color)' }}
+                  />
+                  <img
+                    alt={siteOwner.name.display}
+                    className="relative size-28 rounded-2xl border-2 border-border object-cover shadow-inner sm:size-36 lg:size-[260px]"
+                    src={withBase(`images/${avatar}`)}
+                  />
+                </div>
+              </MotionBox>
 
-                {/* Social icons row below avatar */}
-                <div className="flex flex-row items-center gap-2 justify-center">
-                  {(
-                    heroSocialIcons as {
-                      color?: string
-                      href: string
-                      icon: string
-                      label: string
-                    }[]
-                  ).map((item) => (
+              {/* Social icons row below avatar */}
+              <div className="order-3 flex items-center justify-center gap-2 lg:order-none">
+                {heroSocialIcons
+                  .filter((item) => item.href)
+                  .map((item) => (
                     <a
                       className="no-underline hover:no-underline"
                       href={item.href}
@@ -333,12 +272,11 @@ const HeroSection = memo(
                       </div>
                     </a>
                   ))}
-                </div>
               </div>
             </div>
-          </TerminalShell>
-        </div>
-      </div>
+          </div>
+        </TerminalShell>
+      </section>
     )
   },
 )

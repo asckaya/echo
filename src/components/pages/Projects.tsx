@@ -292,10 +292,9 @@ const FlowNode: React.FC<{
               )}
               {item.story && (
                 <div
-                  className="p-3 border-l-2 rounded-md"
+                  className="p-3 rounded-md"
                   style={{
                     backgroundColor: isDark ? 'rgba(0,0,0,0.15)' : 'rgba(0,0,0,0.02)',
-                    borderColor: ct.color,
                   }}
                 >
                   <p className="text-xs italic leading-relaxed" style={{ color: tc.muted }}>

@@ -14,6 +14,44 @@ import { defineConfig } from 'vite'
 
 import contentImages from './plugins/vite-plugin-content-images'
 
+const mdxPlugin = mdx({
+  rehypePlugins: [rehypeKatex],
+  remarkPlugins: [
+    remarkGfm,
+    remarkFrontmatter,
+    // Injects plain-text body into frontmatter for card summaries
+    () => (tree: unknown) => {
+      interface MdxNode {
+        children?: MdxNode[]
+        type: string
+        value?: string
+      }
+      const mdxTree = tree as MdxNode
+      let text = ''
+      const walk = (node: MdxNode) => {
+        if (node.type === 'yaml' || node.type === 'toml') return
+        if (node.type === 'text' && node.value) text += node.value + ' '
+        if (node.children) node.children.forEach(walk)
+      }
+      walk(mdxTree)
+
+      let yamlNode = mdxTree.children?.find((n) => n.type === 'yaml')
+      if (!yamlNode) {
+        yamlNode = { type: 'yaml', value: '' }
+        if (mdxTree.children) {
+          mdxTree.children.unshift(yamlNode)
+        } else {
+          mdxTree.children = [yamlNode]
+        }
+      }
+      const cleanText = text.replace(/\n/g, ' ').replace(/"/g, '\\"').trim().slice(0, 1000)
+      yamlNode.value = (yamlNode.value ?? '') + `\nbodyText: "${cleanText}"`
+    },
+    [remarkMdxFrontmatter, { name: 'frontmatter' }],
+    remarkMath,
+  ],
+})
+
 // https://vitejs.dev/config/
 export default defineConfig({
   base: process.env.BASE_URL ?? '/',
@@ -56,48 +94,16 @@ export default defineConfig({
   },
   plugins: [
     tailwindcss(),
-    mdx({
-      rehypePlugins: [rehypeKatex],
-      remarkPlugins: [
-        remarkGfm,
-        remarkFrontmatter,
-        // Injects plain-text body into frontmatter for card summaries
-        () => (tree: unknown) => {
-          interface MdxNode {
-            children?: MdxNode[]
-            type: string
-            value?: string
-          }
-          const mdxTree = tree as MdxNode
-          let text = ''
-          const walk = (node: MdxNode) => {
-            if (node.type === 'yaml' || node.type === 'toml') return
-            if (node.type === 'text' && node.value) text += node.value + ' '
-            if (node.children) node.children.forEach(walk)
-          }
-          walk(mdxTree)
-
-          let yamlNode = mdxTree.children?.find((n) => n.type === 'yaml')
-          if (!yamlNode) {
-            yamlNode = { type: 'yaml', value: '' }
-            if (mdxTree.children) {
-              mdxTree.children.unshift(yamlNode)
-            } else {
-              mdxTree.children = [yamlNode]
-            }
-          }
-          const cleanText = text.replace(/\n/g, ' ').replace(/"/g, '\\"').trim().slice(0, 1000)
-          yamlNode.value = (yamlNode.value ?? '') + `\nbodyText: "${cleanText}"`
-        },
-        [remarkMdxFrontmatter, { name: 'frontmatter' }],
-        remarkMath,
-      ],
-    }),
+    {
+      ...mdxPlugin,
+      transform: {
+        filter: { id: /\.(?:mdx?|markdown|mdown|mdwn|mkd|mkdn|mkdown|ron)(?:\?|$)/ },
+        handler: mdxPlugin.transform,
+      },
+    },
     react({
       babel: {
-        plugins: [
-          ['babel-plugin-react-compiler', {}],
-        ],
+        plugins: [['babel-plugin-react-compiler', {}]],
       },
     }),
     paraglideVitePlugin({

@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion'
 import React, { useEffect, useState } from 'react'
 
 import { useLocalizedData } from '@/hooks/useLocalizedData'
@@ -15,12 +15,12 @@ const ANIMATION_COOLDOWN_MS = 10000 // 10 seconds
 
 export const TerminalEntrance: React.FC<TerminalEntranceProps> = ({ children, path = '~' }) => {
   const { siteOwner } = useLocalizedData()
-  
-  // Determine if we should skip the typing animation based on the cooldown
-  const shouldSkip = typeof window !== 'undefined' && Date.now() - lastEntranceTime < ANIMATION_COOLDOWN_MS
-  
+  const prefersReducedMotion = useReducedMotion()
+  const [shouldSkip] = useState(
+    () => prefersReducedMotion === true || Date.now() - lastEntranceTime < ANIMATION_COOLDOWN_MS,
+  )
   const [phase, setPhase] = useState<'command' | 'content' | 'loading'>(
-    shouldSkip ? 'content' : 'command'
+    shouldSkip ? 'content' : 'command',
   )
   const [commandText, setCommandText] = useState('')
   const fullCommand = `cat ${path}/index.md`
@@ -35,29 +35,34 @@ export const TerminalEntrance: React.FC<TerminalEntranceProps> = ({ children, pa
     if (phase !== 'command') return
 
     let current = 0
+    let timeout: ReturnType<typeof setTimeout> | undefined
     const interval = setInterval(() => {
       setCommandText(fullCommand.slice(0, current))
       current++
       if (current > fullCommand.length) {
         clearInterval(interval)
-        setTimeout(() => setPhase('loading'), 150)
+        timeout = setTimeout(() => setPhase('loading'), 150)
       }
     }, 20)
 
-    return () => clearInterval(interval)
+    return () => {
+      clearInterval(interval)
+      clearTimeout(timeout)
+    }
   }, [fullCommand, phase])
 
   useEffect(() => {
-    if (phase === 'loading') {
-      setTimeout(() => setPhase('content'), 400)
-    }
+    if (phase !== 'loading') return
+
+    const timeout = setTimeout(() => setPhase('content'), 400)
+    return () => clearTimeout(timeout)
   }, [phase])
 
   return (
     <div className="w-full h-full min-h-[400px] flex flex-col font-mono">
       <AnimatePresence mode="wait">
         {phase === 'command' && (
-          <motion.div
+          <m.div
             animate={{ opacity: 1 }}
             className="text-[var(--text-color)] p-8"
             exit={{ opacity: 0 }}
@@ -72,16 +77,16 @@ export const TerminalEntrance: React.FC<TerminalEntranceProps> = ({ children, pa
             <span className="text-[var(--text-color)] ml-1">
               {siteOwner.terminalPrompt} {commandText}
             </span>
-            <motion.span
+            <m.span
               animate={{ opacity: [0, 1] }}
               className="inline-block w-2 h-4 bg-[var(--text-color)] ml-1 align-middle"
               transition={{ duration: 0.5, repeat: Infinity }}
             />
-          </motion.div>
+          </m.div>
         )}
 
         {phase === 'loading' && (
-          <motion.div
+          <m.div
             animate={{ opacity: 1 }}
             className="text-[var(--secondary-text)] p-8 text-xs space-y-1"
             exit={{ opacity: 0 }}
@@ -101,18 +106,18 @@ export const TerminalEntrance: React.FC<TerminalEntranceProps> = ({ children, pa
               <span>Compiling MDX components...</span>
             </div>
             <div className="mt-4 h-1 w-full bg-white/5 rounded-full overflow-hidden">
-              <motion.div
+              <m.div
                 animate={{ width: '100%' }}
                 className="h-full bg-[var(--accent-color)]"
                 initial={{ width: '0%' }}
                 transition={{ duration: 0.3 }}
               />
             </div>
-          </motion.div>
+          </m.div>
         )}
 
         {phase === 'content' && (
-          <motion.div
+          <m.div
             animate={{ opacity: 1, y: 0 }}
             className="w-full h-full"
             initial={shouldSkip ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
@@ -120,7 +125,7 @@ export const TerminalEntrance: React.FC<TerminalEntranceProps> = ({ children, pa
             transition={{ duration: 0.5, ease: 'easeOut' }}
           >
             {children}
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

@@ -12,7 +12,6 @@ import {
   Star,
   Trophy,
   Video,
-  X,
 } from 'lucide-react'
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 
@@ -20,17 +19,19 @@ import { MotionBox, MotionHover } from '@/components/animations/MotionList'
 import { TerminalEntrance } from '@/components/animations/TerminalEntrance'
 import { Badge } from '@/components/ui/badge'
 import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible'
-import { Dialog, DialogContent, DialogOverlay, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { TerminalShell } from '@/components/ui/TerminalShell'
 import { SyntaxText, TerminalInput } from '@/components/ui/TerminalSyntax'
 import { useThemeConfig } from '@/config/theme'
 import { getPublicationStats } from '@/data'
 import { useColorMode } from '@/hooks/useColorMode'
 import { useLocalizedData } from '@/hooks/useLocalizedData'
+import { useT } from '@/hooks/useT'
 import { useTerminalTime } from '@/hooks/useTerminalTime'
 import { cn } from '@/lib/utils'
 import { withBase } from '@/utils/asset'
 import { highlightData } from '@/utils/highlightData'
+import { formatPublicationVenue } from '@/utils/publication'
 
 /* ── Emoji → Icon mapping ─────────────────────────────────────── */
 const emojiIconMap: Record<string, React.ElementType | undefined> = {
@@ -50,6 +51,7 @@ const PublicationsTerminal: React.FC = () => {
   const { colorMode } = useColorMode()
   const isDark = colorMode === 'dark'
   const { publications, siteOwner } = useLocalizedData()
+  const { t } = useT()
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedYear, setSelectedYear] = useState<string>('all')
   const [selectedVenue, setSelectedVenue] = useState<string>('all')
@@ -78,8 +80,6 @@ const PublicationsTerminal: React.FC = () => {
     [publicationVenueColors, isDark],
   )
 
-
-
   const stats = useMemo(() => getPublicationStats(publications), [publications])
 
   const filteredPublications = useMemo(() => {
@@ -98,7 +98,9 @@ const PublicationsTerminal: React.FC = () => {
       filtered = filtered.filter((pub) => pub.year.toString() === selectedYear)
     }
     if (selectedVenue !== 'all') {
-      filtered = filtered.filter((pub) => pub.venueType === selectedVenue)
+      filtered = filtered.filter(
+        (pub) => (pub.status === 'under-review' ? pub.status : pub.venueType) === selectedVenue,
+      )
     }
     filtered.sort((a, b) => {
       if (b.year !== a.year) return b.year - a.year
@@ -157,15 +159,11 @@ const PublicationsTerminal: React.FC = () => {
     setCurrentCommand('')
   }
 
-
-
   const showImagePreview = useCallback((src?: string, alt?: string) => {
     if (!src) return
     setImagePreview({ alt: alt ?? 'publication preview', src })
     setIsImageOpen(true)
   }, [])
-
-  const closeImageModal = () => setIsImageOpen(false)
 
   return (
     <div className="py-8 w-full">
@@ -300,7 +298,9 @@ const PublicationsTerminal: React.FC = () => {
                       <option value="conference">--type=CONF</option>
                       <option value="workshop">--type=WORKSHOP</option>
                       <option value="demo">--type=DEMO</option>
+                      <option value="journal">--type=JOURNAL</option>
                       <option value="preprint">--type=PREPRINT</option>
+                      <option value="under-review">{t('publications.underReview')}</option>
                     </select>
                   </div>
 
@@ -440,33 +440,9 @@ const PublicationsTerminal: React.FC = () => {
                           style={{ borderColor: tc.border }}
                         >
                           <div
-                            className="flex items-center gap-4 px-4 py-6 min-h-[200px] cursor-pointer"
+                            className="flex flex-wrap items-center gap-3 px-4 py-4 cursor-pointer md:min-h-[200px] md:flex-nowrap md:gap-4 md:py-6"
                             onClick={() => toggleExpanded(pub.id)}
                           >
-                            {pub.featuredImage && (
-                              <MotionHover>
-                                <div
-                                  className="hidden md:flex items-center justify-center flex-shrink-0 w-[320px] h-[180px] mr-6 rounded-lg border overflow-hidden cursor-zoom-in group"
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    showImagePreview(pub.featuredImage, `${pub.title} thumbnail`)
-                                  }}
-                                  style={{
-                                    backgroundColor: isDark
-                                      ? 'rgba(0,0,0,0.05)'
-                                      : 'rgba(255,255,255,0.8)',
-                                    borderColor: tc.border,
-                                  }}
-                                >
-                                  <img
-                                    alt={pub.title}
-                                    className="h-full w-full object-contain p-3 transition-transform duration-200 group-hover:scale-105"
-                                    loading="lazy"
-                                    src={withBase(pub.featuredImage)}
-                                  />
-                                </div>
-                              </MotionHover>
-                            )}
                             <div className="flex-1 min-w-0 pr-2">
                               <div className="flex items-start gap-1 mb-1.5">
                                 {(() => {
@@ -495,19 +471,21 @@ const PublicationsTerminal: React.FC = () => {
                                     color: vc.fg,
                                   }}
                                 >
-                                  {pub.venue.includes(pub.year.toString())
-                                    ? pub.venue
-                                    : `${pub.venue} ${pub.year.toString()}`}
+                                  {pub.status === 'under-review'
+                                    ? t('publications.underReview')
+                                    : formatPublicationVenue(pub)}
                                 </span>
-                                <Badge
-                                  className="text-[10px] border-none"
-                                  style={{
-                                    backgroundColor: `${vc.fg}20`,
-                                    color: vc.fg,
-                                  }}
-                                >
-                                  {vc.label}
-                                </Badge>
+                                {pub.status !== 'under-review' && (
+                                  <Badge
+                                    className="text-[10px] border-none"
+                                    style={{
+                                      backgroundColor: `${vc.fg}20`,
+                                      color: vc.fg,
+                                    }}
+                                  >
+                                    {vc.label}
+                                  </Badge>
+                                )}
                                 {pub.specialBadges?.map((badge) => (
                                   <Badge
                                     className="text-[10px] border-none"
@@ -573,6 +551,18 @@ const PublicationsTerminal: React.FC = () => {
                                   </span>
                                 )}
                               </div>
+                              {pub.links.arxiv && (
+                                <a
+                                  className="mt-2 inline-flex text-xs font-semibold underline-offset-4 hover:underline"
+                                  href={pub.links.arxiv}
+                                  onClick={(e) => e.stopPropagation()}
+                                  rel="noreferrer"
+                                  style={{ color: tc.command }}
+                                  target="_blank"
+                                >
+                                  {t('about.arXiv')} ↗
+                                </a>
+                              )}
                             </div>
 
                             <div className="hidden md:block w-[150px]">
@@ -627,18 +617,35 @@ const PublicationsTerminal: React.FC = () => {
                             >
                               {expandedItems[pub.id] ? '-' : '+'}
                             </div>
+                            {pub.featuredImage && (
+                              <button
+                                aria-label={`${t('home.expandFigure')} · ${pub.title}`}
+                                className="group flex w-full shrink-0 cursor-zoom-in items-center justify-center overflow-hidden rounded-md border md:order-first md:mr-4 md:w-[180px] lg:w-[320px]"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  showImagePreview(pub.featuredImage, pub.title)
+                                }}
+                                style={{ backgroundColor: tc.bg, borderColor: tc.border }}
+                                type="button"
+                              >
+                                <img
+                                  alt=""
+                                  className="aspect-video max-h-32 w-full object-contain p-1 motion-safe:transition-transform motion-safe:group-hover:scale-[1.02] md:max-h-[180px]"
+                                  loading="lazy"
+                                  src={withBase(pub.featuredImage)}
+                                />
+                              </button>
+                            )}
                           </div>
 
                           <Collapsible open={expandedItems[pub.id]}>
                             <CollapsibleContent>
                               <div
-                                className="px-6 py-4 border-l-2 mb-4 mx-4"
-                                style={{
-                                  borderColor: vc.fg,
-                                  marginLeft: pub.featuredImage
-                                    ? 'calc(320px + var(--spacing) * 6 + 1rem)'
-                                    : '1rem',
-                                }}
+                                className={cn(
+                                  'mx-4 mb-4 px-4 py-4 md:px-6',
+                                  pub.featuredImage &&
+                                    'md:ml-[calc(180px+3rem)] lg:ml-[calc(320px+3rem)]',
+                                )}
                               >
                                 {pub.abstract &&
                                   (!pub.Content || pub.abstract !== pub.bodyText) && (
@@ -708,23 +715,19 @@ const PublicationsTerminal: React.FC = () => {
 
       {/* Image Preview Dialog */}
       <Dialog onOpenChange={setIsImageOpen} open={isImageOpen}>
-        <DialogOverlay className="bg-black/80 backdrop-blur-sm" />
-        <DialogContent className="max-w-4xl p-0 overflow-hidden bg-transparent border-none">
-          <DialogTitle className="sr-only">Image Preview</DialogTitle>
-          <div className="relative group">
+        <DialogContent
+          aria-describedby={undefined}
+          className="z-[1100] w-[calc(100%-2rem)] max-w-5xl overflow-hidden rounded-lg bg-card p-3"
+        >
+          <DialogTitle className="pr-8 text-sm">{imagePreview?.alt}</DialogTitle>
+          <div>
             {imagePreview && (
               <img
                 alt={imagePreview.alt}
-                className="max-h-[85vh] w-auto mx-auto rounded-lg shadow-2xl"
+                className="mx-auto max-h-[75vh] w-full object-contain"
                 src={withBase(imagePreview.src)}
               />
             )}
-            <button
-              className="absolute top-4 right-4 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
-              onClick={closeImageModal}
-            >
-              <X />
-            </button>
           </div>
         </DialogContent>
       </Dialog>

@@ -1,0 +1,15 @@
+---
+id: aaai2027-zest-search
+title: 'Heterogeneous Co-Evolution Learning for Tool-Efficient Search Agents with Zero Labels'
+authors: [Qin-Wen Luo, Sheng Ren, Xiang Chen, Rui Liu, Jun Fang, Naiqiang Tan, Jun Wang, Hua Chai, Sheng-Jun Huang]
+venue: AAAI 2027
+venueType: conference
+year: 2027
+status: accepted
+featuredImage: /images/publications/zest-search.webp
+specialBadges: [已录用, 第二作者]
+links:
+  arxiv: 'https://arxiv.org/abs/2610.39682'
+---
+
+ZEST-Search 从无标注的参考问题出发训练搜索智能体。出题模型先确定答案实体，再从检索到的文档构建多跳证据路径，并据此生成问答对。求解结果会反馈给出题模型，鼓励它生成难度适中的问题。求解模型则在保证答对的前提下学习减少搜索调用。论文在七个通用和多跳问答基准上评测了该方法。其中，使用 Qwen3-4B 出题、Qwen2.5-7B-Base 求解时，平均精确匹配率由 21.8% 提升到 36.9%，每题平均搜索次数从 1.59 次降到 1.08 次。

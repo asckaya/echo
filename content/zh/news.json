@@ -1,6 +1,23 @@
 [
   {
     "type": "publication",
+    "badge": "已录用",
+    "icon": "fa6-solid:file-lines",
+    "iconColor": "purple.400",
+    "title": "ZEST-Search 被 AAAI 2027 主会录用",
+    "description": "我们关于高效率工具调用的搜索智能体训练研究被主会技术赛道录用，我是第二作者。",
+    "date": "2026-12",
+    "sortDate": "2026-12-01",
+    "links": [
+      {
+        "text": "arXiv",
+        "url": "https://arxiv.org/abs/2610.39682",
+        "icon": "fa6-solid:arrow-up-right-from-square"
+      }
+    ]
+  },
+  {
+    "type": "publication",
     "badge": "论文接收",
     "icon": "fa6-solid:file-lines",
     "iconColor": "purple.400",
@@ -15,28 +32,6 @@
         "icon": "fa6-solid:arrow-up-right-from-square"
       }
     ]
-  },
-  {
-    "type": "publication",
-    "badge": "在投论文",
-    "icon": "fa6-solid:file-lines",
-    "iconColor": "cyan.400",
-    "title": "新论文提交至 AAAI 2027",
-    "description": "我们关于课程式深度增长下的 Post-Norm 归一化位置优化研究已提交至 AAAI 2027（第一作者）。",
-    "date": "2026-02",
-    "sortDate": "2026-02-10",
-    "links": []
-  },
-  {
-    "type": "project",
-    "badge": "实习项目",
-    "icon": "fa6-solid:code",
-    "iconColor": "green.400",
-    "title": "统一 Agent 训练框架 @ 滴滴 L Lab",
-    "description": "在滴滴 L Lab 构建基于 Verl 的多角色共享权重 Agent 训练框架，在 GLM4-Flash (30B) 上超越 DeepSeek-V3.1 (671B)，算力开销降低 10 倍。",
-    "date": "2025-07",
-    "sortDate": "2025-07-01",
-    "links": []
   },
   {
     "type": "publication",
@@ -56,4 +51,3 @@
     ]
   }
 ]
-

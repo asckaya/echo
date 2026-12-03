@@ -21,8 +21,8 @@ const router = createRouter({
 // Capture click coordinates globally for circular page transitions
 if (typeof window !== 'undefined') {
   window.addEventListener('click', (e) => {
-    document.documentElement.style.setProperty('--click-x', `${e.clientX}px`)
-    document.documentElement.style.setProperty('--click-y', `${e.clientY}px`)
+    document.documentElement.style.setProperty('--click-x', `${e.clientX.toString()}px`)
+    document.documentElement.style.setProperty('--click-y', `${e.clientY.toString()}px`)
   })
 }
 
