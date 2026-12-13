@@ -2,11 +2,34 @@
 title: skills
 category: tooling
 date: 2026-11
-tags: [Agent Skills, KaTeX, arXiv]
+tags: [Agent Skills, KaTeX, arXiv, sing-box]
 link: 'https://github.com/asckaya/skills'
 isOpenSource: true
 featured: true
-summary: "A collection of installable agent skills for technical reading. paper-trail turns arXiv papers into HTML walkthroughs with equations and original figures. code-trail explains a repository with links to exact source lines."
+status: ongoing
+badge: 'MIT'
+role: independent
+summary: "Installable agent skills for reading papers, walking through a codebase, and standing up a proxy node. Each skill is one self-contained directory: a SKILL.md the agent reads, plus its scripts and sources."
 ---
 
-paper-trail turns an arXiv paper into an HTML walkthrough with source figures, math, and interactive examples. code-trail explains a repository with references anchored to its source.
+**paper-trail** turns an arXiv paper into a single-page HTML walkthrough: equations in KaTeX, figures pulled from the LaTeX source, interactive widgets, two QA gates, and an optional export as one self-contained `.html`.
+
+**code-trail** does the same for a repository: line-anchored quotes checked against the clone, a 30 KB vendored highlight.js runtime, and single-file export.
+
+**vps-proxy-node** goes from a bare VPS to a hardened sing-box node — VLESS+REALITY, Hysteria2, WARP egress — then to long-term stability: tuning, debugging, and sharing it safely.
+
+Install with `npx skills add asckaya/skills@paper-trail`, or clone and point an agent at the folder.
+
+## Tech Stack
+
+- Agent Skills format, `SKILL.md` plus scripts
+- Node or bun, poppler and ImageMagick for PDF figures
+- KaTeX, hljs vendored runtime
+- sing-box, jq, openssl, qrencode
+
+## Highlights
+
+- Three independent, installable skills in one MIT repository
+- paper-trail: figures from LaTeX source, not re-rendered screenshots
+- code-trail: quotes verified against the clone, so references do not drift
+- vps-proxy-node: whole lifecycle, from provisioning to safe sharing

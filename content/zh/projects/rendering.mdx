@@ -1,0 +1,36 @@
+---
+title: Rendering — 多专家协作的网页设计交付系统
+category: web-app
+date: 2026-11
+tags: [多智能体, TypeScript, React, Node.js, 设计系统]
+link: 'https://github.com/asckaya/Rendering'
+isOpenSource: false
+status: ongoing
+featured: true
+badge: '多专家交付'
+role: independent
+summary: "多个专家 agent 按需求协作做网页设计。每轮交付一份不可变 snapshot，包含页面、tokens、检查结果、分歧记录和 ZIP。交付可以检查和回放，下一轮也能接着做。"
+---
+
+**先交付，再谈聊天**：给出需求，选好投放目标、品牌、模板、团队和附加规则，专家就开始协作。每轮保存一份不可变 snapshot，包含页面、素材、设计源码、解析后的 tokens、检查报告、分歧记录和 ZIP。回放历史时直接读 snapshot。取消一轮会保留这轮的需求，也会保留已经交付的代码。
+
+**预览就是真实页面**：交付的 HTML 通过独立协议加载，在 sandbox iframe 里渲染。预览按真实 viewport（1440×900、768×1024、375×812）缩放居中。设备矩阵也覆盖折叠屏的展开和折叠状态。每个非桌面档位还会做一次旋转检查。在预览里圈选区域就能留评论。评论绑定本次 run、scope、文件和 `data-ui-id`，作为可移除的 context 带进下个任务。
+
+**规则即数据**：设计系统、font scale、检查规范、demand routing 策略和 skill 数量上限都写在文件里。文件交给 Zod 校验，格式不对就直接失败。font scale 以 `rem` 为基础，分三档。provisional 规则只发告警。路由用 `maxPerStage` 给每个阶段的 skill 数量设上限。专家也由契约文件定义，改配置就能组团队。
+
+**运行时**：一个服务进程提供 REST 和 SSE，也托管构建后的前端。前端只从 contracts 入口导入浏览器可用的类型。run、事件和逐轮 snapshot 都留在工作区，重构时也要保留。CI 跑 typecheck、Biome、契约测试、`knip`、Playwright 端到端测试和 Storybook。契约测试不调用模型。
+
+## 技术栈
+
+- TypeScript monorepo，React 前端，Node 服务端
+- SSE 流式传输，错误体遵循 RFC 9457
+- 用 Zod 校验配置、设计系统和规范
+- Playwright、Storybook、Biome、pnpm
+
+## 项目亮点
+
+- 每轮保存不可变 snapshot，交付能回放，也能接着做
+- 圈选评论把 UI 元素、文件和 run 一起带进下个任务的 context
+- 每次交付都跑六档设备检查，覆盖折叠屏和屏幕旋转
+- 规范和路由策略用带版本的数据文件管理
+- `run:done` 标记完成才算成功，取消和断连分开处理

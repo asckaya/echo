@@ -1,0 +1,36 @@
+---
+title: Duck-RUA — Agent Harness for a Robot Duck
+category: robotics
+date: 2026-12
+tags: [Rust, Robot Learning, MCP, MuJoCo, Embodied Agent]
+link: 'https://github.com/asckaya/duck-rua'
+isOpenSource: true
+status: ongoing
+featured: true
+badge: 'Robot-Use Agent Harness'
+role: independent
+summary: "A robot-use agent harness for a MicroDuck: the model decides at 1 Hz, a 20 Hz skill loop turns that decision into motion, and a guard chain can refuse it. 22 tools over MCP and HTTP, three verification levels in MuJoCo, and a 10.7 MB musl aarch64 binary."
+---
+
+**The contract.** A decision has to end, explain itself, and be refusable. `robot.move` is a notification with a 500 ms deadman, motion tools return a job id that `wait` collects, and `stop` bypasses everything. Every refusal names its reason: fallen, yielded, taken, disabled, not homed, low battery, blocked, timeout.
+
+**Layers, not one blob.** The model talks to a catalog at 0.2–1 Hz; orchestration runs the skill loop at 20 Hz with a dispatcher and guard in front; a service layer owns Duck, Eyes and Voice over IPC, HTTP and TCP; the backend holds the daemons, MuJoCo and the model endpoints. Crate boundaries enforce the split rather than convention.
+
+**One binary, four faces.** `serve --mcp`, `serve --http`, `serve --web` and `think` share a single catalog and an end-to-end tested tool set. The panel ships pictures, telemetry, skills, voice and a transcript; ASR and TTS speak the OpenAI-compatible protocol. The full build is 10.7 MB of musl on aarch64, 3.0 MB trimmed down.
+
+**Verification in three levels.** L1 runs a fake `robotd` to prove wiring, rates and guard order; L2 runs real physics in MuJoCo, including falls and recovery; L3 is a real duck with servos, battery and network. `python/rua_env` exposes the same tools as an RL environment, so a policy can be trained against the harness before it drives hardware.
+
+## Tech Stack
+
+- Rust workspace (core, config, mcp, panel, wake, test-support)
+- MCP stdio and HTTP transports
+- MuJoCo simulation, `cargo xtask` workflows
+- Python RL environment over the tool contract
+
+## Highlights
+
+- 22 tools verified on L1, in simulation, and on a real duck
+- Guard chain of 8 refusal reasons with a 500 ms deadman on velocity commands
+- 1 Hz decisions driving a 20 Hz skill loop, 25 Hz telemetry, 50 Hz control
+- One catalog behind MCP stdio and HTTP, with end-to-end tests on both
+- 10.7 MB musl aarch64 single binary, Apache-2.0

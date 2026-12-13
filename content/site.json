@@ -75,7 +75,7 @@
       "color": "#4285F4"
     }
   ],
-  "selectedProjectSlugs": ["unified-agent", "skills", "edge", "landing", "open-scientist"],
+  "selectedProjectSlugs": ["rsi-data-engine", "duck-rua", "rendering", "skills"],
   "selectedPublicationIds": [
     "aaai2027-zest-search",
     "arxiv2026-compress-explore",

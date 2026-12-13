@@ -1,0 +1,36 @@
+---
+title: Rendering — An Agent Team for Web Design Delivery
+category: web-app
+date: 2026-11
+tags: [Multi-Agent, TypeScript, React, Node.js, Design Systems]
+link: 'https://github.com/asckaya/Rendering'
+isOpenSource: false
+status: ongoing
+featured: true
+badge: 'Multi-Expert Delivery'
+role: independent
+summary: "A web design partner where a team of specialised agents turns a request into an inspectable, replayable delivery. Every round ends in an immutable snapshot — page, tokens, checks, disagreements and a ZIP — and the next turn resumes from it."
+---
+
+**Delivery, not chat.** You state the requirement, pick a target, a brand, a template, a team and extra rules, then watch the experts work. Each round writes an immutable snapshot: the page, its assets, the design source, resolved tokens, the check report, recorded disagreements and a ZIP. History replay reads the snapshot; a cancelled turn keeps its requirements but never replaces delivered code.
+
+**Preview is a real page.** Delivered HTML renders inside an isolated iframe on its own protocol and sandbox, at real viewports — 1440×900, 768×1024, 375×812 — scaled and centred, plus a device matrix that covers foldable folded and unfolded and a rotation pass on every non-desktop profile. Pointing at a region leaves a comment bound to that run, scope, file and `data-ui-id`; the comment joins the next task as removable context.
+
+**Rules as data.** Design systems, font ramps with three tiers over a `rem` core, checkable standards where a provisional rule may only warn, demand routing as a policy file, and a `maxPerStage` cap on router-picked skills are all zod-validated files that fail fast when malformed. The experts themselves are contract files, so a team is configured rather than compiled.
+
+**Runtime.** One server process serves the REST surface, an SSE stream and the built client; the browser imports only browser-safe types through a contracts entry. Runs, events and per-round snapshots live in a workspace that refactors are not allowed to clear. CI is typecheck, Biome, contract tests with no model calls, playground-free `knip`, Playwright end-to-end and Storybook.
+
+## Tech Stack
+
+- TypeScript monorepo, React client, Node server
+- SSE streaming with RFC 9457 problem bodies
+- zod-validated configuration, design systems and standards
+- Playwright, Storybook, Biome, pnpm
+
+## Highlights
+
+- Immutable per-round snapshots make every delivery revisitable and resumable
+- Region comments bind a UI element, a file and a run into the next task's context
+- Six device profiles validated per delivery, including foldable and rotation passes
+- Standards and routing policies are versioned data, not code paths
+- Only a completed `run:done` counts as success; cancellations and drops stay distinct

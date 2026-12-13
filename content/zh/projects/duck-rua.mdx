@@ -1,0 +1,36 @@
+---
+title: Duck-RUA — 机器鸭的 Agent 执行框架
+category: robotics
+date: 2026-12
+tags: [Rust, 具身智能, MCP, MuJoCo, Robot Agent]
+link: 'https://github.com/asckaya/duck-rua'
+isOpenSource: true
+status: ongoing
+featured: true
+badge: 'Robot-Use Agent Harness'
+role: independent
+summary: "给 MicroDuck 做的 robot-use agent harness。模型以 1 Hz 决策，20 Hz 的 skill loop 把决策转成动作。guard 链可以拒绝执行。22 个工具通过 MCP 和 HTTP 提供，验证覆盖 mock、MuJoCo 和真机。完整构建是一个 10.7 MB 的 musl aarch64 二进制。"
+---
+
+**契约先行**：每个决策都要能结束，也要能说明理由。guard 可以拒绝执行。`robot.move` 是一条通知，带 500 ms deadman。运动类工具立刻返回 job ID，之后用 `wait` 取结果。`stop` 可以绕过整条执行链。拒绝时要给出理由，包括 fallen、yielded、taken、disabled、not homed、low battery、blocked、timeout。
+
+**架构分层**：模型通过 catalog 调工具，频率是 0.2–1 Hz。编排层以 20 Hz 跑 skill loop，请求先过 dispatcher 和 guard。服务层通过 IPC、HTTP、TCP 对接 Duck、Eyes 和 Voice。后端由各个 daemon、MuJoCo 和模型端点组成。各层用 crate 边界隔开。
+
+**一个二进制，四个入口**：`serve --mcp`、`serve --http`、`serve --web` 和 `think` 共用一份 catalog。端到端测试覆盖两种传输。面板里有画面、遥测、skill、语音和对话记录。ASR 和 TTS 走 OpenAI 兼容协议。aarch64 musl 的完整构建为 10.7 MB，裁剪后为 3.0 MB。
+
+**三级验证**：L1 用 mock `robotd` 检查组件接线、运行频率和 guard 顺序。L2 在 MuJoCo 里跑物理仿真，检查摔倒和恢复。L3 上真机，检查舵机、电池和网络。`python/rua_env` 把这套工具封装成 RL 环境。策略可以先在 harness 上训练，再上硬件。
+
+## 技术栈
+
+- Rust workspace（core、config、mcp、panel、wake、test-support）
+- MCP stdio 和 HTTP 两种传输
+- MuJoCo 仿真、`cargo xtask` 工作流
+- 基于工具契约的 Python RL 环境
+
+## 项目亮点
+
+- 22 个工具都过了 L1、仿真和真机验证
+- guard 链会返回 8 种拒绝理由，速度指令带 500 ms deadman
+- 1 Hz 决策驱动 20 Hz skill loop，25 Hz 遥测，50 Hz 控制
+- 两种传输共用一份 catalog，都有端到端测试
+- 10.7 MB 的 musl aarch64 单二进制，Apache-2.0

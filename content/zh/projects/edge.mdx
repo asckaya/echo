@@ -2,11 +2,35 @@
 title: Edge
 category: web-app
 date: 2026-01
-tags: [Cloudflare Workers, TypeScript, Networking]
+tags: [Cloudflare Workers, TypeScript, Networking, sing-box, Mihomo]
 link: 'https://github.com/asckaya/edge'
 isOpenSource: false
 featured: true
-summary: "运行在 Cloudflare Workers 上的代理订阅编排工具，可合并多份订阅，并为 Mihomo、Stash 和 sing-box 生成不同的路由配置。TanStack Start 面板和 Hono API 共用一个 Worker。"
+status: ongoing
+badge: 'Self-hosted'
+role: independent
+summary: "在 Cloudflare Workers 上合并机场订阅、重写节点。一份 plan 生成 mihomo、stash、sing-box、dae 和 honk 配置。路由分 solo、category、granular 三档，使用原生 GEOSITE 和 GEOIP。"
 ---
 
-Edge 可以合并多份订阅，为 Mihomo、Stash 和 sing-box 生成对应的客户端配置。Web 界面与 API 运行在同一个 Worker 上。
+**一份 plan，五个内核**：订阅支持 base64、YAML、sing-box JSON 和缓存块。节点按 19 种协议解析、归一化和回写，再按内核生成配置。路由只有三档，有 `solo`、聚合 27 个场景组的 `category`，以及每个服务一组的 `granular`。dae 和 honk 各有自己的 renderer，都读同一份 plan。生成规则时，只保留各自内置 geodata 能表达的部分。
+
+**原生 GeoX 优先**：路由直接用 `GEOSITE` 和 `GEOIP`。和外部 rule-provider YAML 方案相比，占用内存更少，启动快约 80%，也省去了 CDN 依赖。严格锁区的服务默认走各自的地区组。日本组有 DMM、TVer、Abema 和 Radiko，台湾组有巴哈和 KKTV。香港组有 TVB 和 ViuTV，英国组有 BBC iPlayer。
+
+**按客户端调**：Stash 的 minimal 版本控制在 Network Extension 的 50 MB 上限内。mihomo 用组合订阅 UA，DNS 用 DoH 到 IP 兜底，并过滤 bogon。sing-box 对齐 1.14+。面板用 TanStack Start，API 用 Hono，都走同一个 Worker 入口。光斑用 CSS 变量驱动，以 120 fps 运行，避免触发 React 重渲染。
+
+**短链**：用 KV 做短链，支持自定义 slug、访问密钥、TTL 和跨内核目标。通过 `type` 和 `mode` 覆盖参数，一个 slug 就能给所有内核用。带长参数的 URL 可以转成短链分享。
+
+## 技术栈
+
+- Cloudflare Workers、Hono、TanStack Start
+- Valibot schema 描述协议矩阵，Vitest 测试
+- KV 短链服务，`wrangler` 部署
+- mihomo、stash、sing-box、dae、honk 配置生成器
+
+## 项目亮点
+
+- 19 种协议支持 URI 和配置之间的双向解析
+- 5 个内核共用一份 plan，聚合出 27 个路由组
+- 用原生 GEOSITE 和 GEOIP 路由，启动比 rule-provider 方案快约 80%
+- 日本、台湾、香港和英国的锁区服务默认走各自的地区组
+- 345 个测试，其中 kernel 断言直接用真实配置格式跑

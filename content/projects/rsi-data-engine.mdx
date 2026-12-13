@@ -1,0 +1,37 @@
+---
+title: RSI Data Engine — Single-Agent RL for Xiao Di on slime
+category: nlp
+date: 2026-12
+tags: [LLM Agent, Reinforcement Learning, slime, Megatron, SGLang, RSI, Data Iter, DiDi]
+link: '#'
+isOpenSource: false
+status: ongoing
+badge: 'DiDi L Lab Internship Project'
+role: tech-lead
+summary: "Moved Xiao Di's agent post-training to slime and closed a data iterator around it as an RSI loop: every eval interval the policy's own failures become analysis, quota and fresh synthesised tasks, injected straight into the next training batch. Qwen3.8-27B goes from 84% to 94% on the business benchmark and beats the production 552B MoE DeepSeek-V4.1-Flash."
+---
+
+**One agent instead of four.** The previous iteration pushed four roles behind one shared-weight policy. This one trains a single agent, because the measured gain came from the data feeding it rather than from the policy shape.
+
+**Why slime.** The agent unlocks skills through `read_skill_reference`, so its toolset changes between turns — 2 tools early, 21 later. Qwen's chat template renders tools into the first system message, which means the prompt tokens differ on every turn. A message-based trainer has to freeze a template and re-tokenise, and train/infer drift becomes the default. slime's `OpenAIAdapter` keeps the agent an ordinary OpenAI client while pulling real prompt and output token ids with logprobs out of SGLang (`return_logprob=True`), renders tools per turn, and forks the trajectory whenever the system prefix drifts. Training-inference consistency is structural, and the agent's own tool layer is never rewritten inside the trainer.
+
+**The iterator.** It has no clock of its own; it rides the eval interval. Every N steps the round runs inline: diagnose the eval dump and the last 20 training steps, have an analyst turn failing cases and their verdicts into 1–5 structured failure patterns, let a planner allocate a synthesis quota, then inject the block at the cursor. The block is exactly the next window's consumption and splits 75% seed / 25% synthesised, so training never starves and the cursor never walks into the static tail. The planner sees scores, group structure and failure verdicts, but deliberately not the data distribution — otherwise it spends quota balancing the pool instead of fixing the worst scenes. Synthesis itself lives in a companion repo (`dagent-terminal`): a YAML plan in, training-contract rows out, shipped as a wheel, a CLI and an MCP server so both the planner and a human can call it.
+
+**Review text is not a constraint, so the gates enforce it.** Judge error rate above 5% marks the round degraded and suppresses distribution signals entirely. A scene whose groups are nearly all correct gets quota 0; a learnable scene with a mixed share gets 1.5×. The top eight coverage gaps must appear in the plan, or it gets one revision. A capability registry records what the backend cannot do at all, turning a warning that repeated for nine rounds into an explicit blocked state.
+
+**Result.** Xiao Di's business benchmark moves from 84% to 94%. An earlier five-round run logged 0.607 → 0.778 → 0.844 → 0.830 → 0.896 over 135 questions, and its diagnosis is the reason the mix became 75/25: 55.6% of pure synthetic output had landed on scenes the eval already scored full marks on, while 73.3% of training groups were low-information.
+
+## Tech Stack
+
+- slime, Megatron-LM, SGLang, `OpenAIAdapter`, GRPO
+- Qwen3.8-27B (dense, post-trained)
+- Config-driven synthesis: wheel + CLI + MCP server, training-contract JSONL
+- Judge with YAML rubrics; analyst / planner / reviewer agents
+
+## Highlights
+
+- 27B dense beats the production DeepSeek-V4.1-Flash (552B total MoE, 8B prefill / 16B decode active) on Xiao Di's business benchmark
+- Benchmark accuracy rises from 84% on the untrained base model to 94%
+- Data iterator closes the RSI loop on the eval cadence: diagnose, allocate, synthesise, inject, retrain
+- Gates on signal health, supply, coverage and capability stop the loop from feeding itself solved tasks
+- Token-in-token-out adapter keeps a per-turn toolset trainable without touching the agent's own code

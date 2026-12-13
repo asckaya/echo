@@ -2,11 +2,35 @@
 title: Edge
 category: web-app
 date: 2026-01
-tags: [Cloudflare Workers, TypeScript, Networking]
+tags: [Cloudflare Workers, TypeScript, Networking, sing-box, Mihomo]
 link: 'https://github.com/asckaya/edge'
 isOpenSource: false
 featured: true
-summary: "A Cloudflare Workers app that combines proxy subscriptions and generates routing configurations for Mihomo, Stash, and sing-box. A TanStack Start dashboard and a Hono API share the same Worker."
+status: ongoing
+badge: 'Self-hosted'
+role: independent
+summary: "A proxy subscription orchestrator on Cloudflare Workers. It merges airports, rewrites nodes and renders mihomo, stash, sing-box, dae and honk configs from one rule plan, in three routing depths with native GEOSITE/GEOIP routing."
 ---
 
-Edge merges subscriptions and produces client-specific configurations for Mihomo, Stash, and sing-box. The web UI and API run in the same Worker.
+**One rule plan, five kernels.** A subscription comes in as base64, YAML, sing-box JSON or a cached blob; nodes are parsed, normalised and rebuilt across 19 protocols, then rendered per kernel. Routing collapses to three shapes — `solo`, `category` with 27 aggregated service groups, and `granular` with one group per service — instead of a matrix of orthogonal modes. The newer kernels, dae and honk, get their own renderer over the same plan, with rule sets trimmed to what their bundled geodata can express.
+
+**Native GeoX first.** `GEOSITE` and `GEOIP` rules replace external rule-provider YAML: less memory, roughly 80% faster startup, and no CDN dependency at boot. Services with hard region locks get their own regional group by default — DMM, TVer, Abema and Radiko in Japan; Bahamut and KKTV in Taiwan; TVB and ViuTV in Hong Kong; BBC iPlayer in the UK.
+
+**Tuned per client.** Stash gets a minimal variant that fits the 50 MB Network Extension cap; mihomo gets combined subscription user agents, DoH → IP fallback for DNS and bogon filtering; sing-box targets 1.14+. The dashboard is a TanStack Start app and a Hono API behind one Worker entry, with 120 fps spotlight effects driven by CSS variables rather than React re-renders.
+
+**Short links.** A KV-backed short-link service with custom slugs, access keys, TTL and kernel-agnostic targets — one slug serves every kernel through `type` and `mode` overrides — turns a long parameterised URL into something shareable.
+
+## Tech Stack
+
+- Cloudflare Workers, Hono, TanStack Start
+- Valibot schemas over the protocol matrix, Vitest
+- Workers KV short links, `wrangler` deployment
+- mihomo, stash, sing-box, dae, honk config generators
+
+## Highlights
+
+- 19 protocols parsed and round-tripped between URI and config
+- 5 kernels rendered from a single rule plan, 27 aggregated routing groups
+- Native GEOSITE/GEOIP routing: ~80% faster startup than rule-provider YAML
+- Region-locked services routed to dedicated groups across JP/TW/HK/UK
+- 345 tests, including bare-kernel assertions against real config shapes

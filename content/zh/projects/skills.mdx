@@ -2,11 +2,34 @@
 title: skills
 category: tooling
 date: 2026-11
-tags: [Agent Skills, KaTeX, arXiv]
+tags: [Agent Skills, KaTeX, arXiv, sing-box]
 link: 'https://github.com/asckaya/skills'
 isOpenSource: true
 featured: true
-summary: "一套可独立安装的 Agent Skills。paper-trail 把 arXiv 论文做成包含原图、公式和交互示例的 HTML 导读，code-trail 则梳理代码库结构，并把关键说明链接到对应的源码行。"
+status: ongoing
+badge: 'MIT'
+role: independent
+summary: "三个 Agent Skills 可以独立安装。论文和代码库各有一个 skill 做网页导读，第三个把 VPS 配成能长期维护的代理节点。每个 skill 都是独立目录，里面有给 agent 读的 SKILL.md、脚本和素材。"
 ---
 
-paper-trail 把 arXiv 论文变成带原图、公式和交互示例的 HTML 解读。code-trail 可以生成带源码行号引用的代码库导读。
+**paper-trail** 把 arXiv 论文做成单页 HTML 导读。公式用 KaTeX，原图从 LaTeX 源码里取。页面带交互控件，要过两道 QA gate。也可以导出为一个自包含的 `.html`。
+
+**code-trail** 把代码库做成网页导读。引用标上行号，对照 clone 逐条核对。页面内联 30 KB 的 highlight.js runtime，也支持单文件导出。
+
+**vps-proxy-node** 从裸 VPS 开始部署并加固 sing-box 节点。节点支持 VLESS+REALITY 和 Hysteria2，出口可以走 WARP。部署后也支持调优、排障和安全分享。
+
+可以用 `npx skills add asckaya/skills@paper-trail` 安装，也可以 clone 仓库后把 skill 目录交给 agent。
+
+## 技术栈
+
+- Agent Skills 格式，`SKILL.md` 加脚本
+- Node 或 bun，PDF 取图用 poppler 和 ImageMagick
+- KaTeX、内联 hljs runtime
+- sing-box、jq、openssl、qrencode
+
+## 项目亮点
+
+- MIT 仓库，三个 skill 可以独立安装
+- paper-trail 直接从 LaTeX 源码取原图
+- code-trail 对照 clone 逐条核对引用，让行号和代码对得上
+- vps-proxy-node 从裸 VPS 开始部署，也覆盖维护和安全分享

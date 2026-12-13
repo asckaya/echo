@@ -1,0 +1,37 @@
+---
+title: RSI 数据引擎 — 基于 slime 的小滴单 Agent 强化学习
+category: nlp
+date: 2026-12
+tags: [大模型 Agent, 强化学习, slime, Megatron, SGLang, RSI, Data Iter, 滴滴]
+link: '#'
+isOpenSource: false
+status: ongoing
+badge: '滴滴 L Lab 实习项目'
+role: tech-lead
+summary: "小滴的 agent 后训练迁到 slime，data iter 跟着 eval 跑。每轮分析策略的失败样本，定合成 quota，再把新任务加进下一批训练。Qwen3.8-27B 在小滴业务 benchmark 上从 84% 提到 94%，超过线上的 552B MoE 模型 DeepSeek-V4.1-Flash。"
+---
+
+**从四合一回到单 Agent**：上一版让四个角色共用一套策略权重。这一版只训练一个 agent。实测提升来自训练数据。
+
+**为什么是 slime**：agent 调 `read_skill_reference` 解锁 skill。每轮的工具集都在变，早期有 2 个工具，后来有 21 个。Qwen 的 chat template 把 tools 渲染进第一条 system message，所以每轮的 prompt token 也会变。基于 message 的 trainer 只能固定模板再 tokenize，训推就会对不上。接上 slime 的 `OpenAIAdapter` 后，agent 依然是普通的 OpenAI 客户端。adapter 用 `return_logprob=True` 直接从 SGLang 拿到实际推理用的 prompt token ID、output token ID 和对应的 logprob。每轮单独渲染 tools，system 前缀一变就自动 fork rollout。这样训推用的是同一份 token，agent 也能沿用原来的工具层。
+
+**data iter**：跟着 eval 的节奏，每 N 步在训练中跑一轮。analyst 先看 eval dump 和最近 20 步的训练窗口，把失败 case 和判词归纳成 1～5 条结构化 failure pattern。planner 再定合成 quota，最后把这批数据插到训练游标处。每批刚好够下一个窗口用，75% 是种子数据，25% 是合成数据。这样每个窗口都有数据，游标也始终到不了静态数据的末尾。planner 能看分数、组结构和失败判词。隐藏数据分布是为了让它优先补表现最差的场景，避免把 quota 用来配平数据池。合成在配套仓库 `dagent-terminal` 里跑。输入是 YAML plan，输出是符合训练契约的数据行。工具打包成 wheel、CLI 和 MCP server，planner 和人都能直接调用。
+
+**四道 gate**：judge 错误率超过 5%，这轮就标成 degraded，停止产出分布类信号。组里几乎全对的场景，quota 归零。还有学习空间且 mixed_share 高的场景，给 1.5 倍 quota。coverage gap 按 severity 取前 8 个。plan 没覆盖全，就重规划一次。capability registry 把后端不支持的能力标成阻塞项，避免同一条告警连报九轮。
+
+**结果**：小滴业务 benchmark 从 84% 提到 94%。早期有一次 run 在 135 题上跑了五轮，分数是 0.607 → 0.778 → 0.844 → 0.830 → 0.896。复盘发现，纯合成时有 55.6% 的产出落在 eval 已经满分的场景，训练组里有 73.3% 是低信息量组。那次复盘后，配比改成了 75/25。
+
+## 技术栈
+
+- slime、Megatron-LM、SGLang、`OpenAIAdapter`、GRPO
+- Qwen3.8-27B（稠密，后训练）
+- 合成工具读取 YAML plan，输出符合训练契约的数据行，打包成 wheel、CLI 和 MCP server
+- YAML rubric judge，analyst、planner、reviewer 三个 agent
+
+## 项目亮点
+
+- 27B 稠密模型在小滴业务 benchmark 上超过线上 DeepSeek-V4.1-Flash（MoE，总参数 552B，采样激活 8B，解码激活 16B）
+- 同一 benchmark 上，基座模型的准确率从训练前的 84% 提到 94%
+- data iter 跟着 eval 跑，每轮 RSI 依次诊断、定 quota、合成、注入和再训
+- 四道 gate 分别检查信号质量、数据供给、场景覆盖和后端能力，避免重复喂已经会做的题
+- token-in-token-out adapter 让训练适配每轮变化的工具集，agent 代码可以照旧
