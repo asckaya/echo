@@ -1,43 +1,38 @@
 import { Icon } from '@iconify/react'
-import { useVirtualizer } from '@tanstack/react-virtual'
-import {
-  ChevronDown,
-  Crown,
-  FolderOpen,
-  RefreshCw,
-  Settings,
-  User,
-  X,
-} from 'lucide-react'
-import React, { useCallback, useMemo, useState } from 'react'
+import { ChevronDown, Crown, FolderOpen, RefreshCw, Settings, User, X } from 'lucide-react'
+import React, {useCallback, useDeferredValue, useMemo, useRef, useState } from 'react'
 
-import type { ProjectItem } from '@/types'
+import type { ProjectItem, ProjectStatus } from '@/types'
 
 import { MotionHover } from '@/components/animations/MotionList'
 import { TerminalEntrance } from '@/components/animations/TerminalEntrance'
+import { Clock } from '@/components/ui/Clock'
 import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible'
 import { Dialog, DialogContent, DialogOverlay, DialogTitle } from '@/components/ui/dialog'
+import { TerminalTitle, TouchBarSummary } from '@/components/ui/TerminalParts'
 import { TerminalShell } from '@/components/ui/TerminalShell'
-import { SyntaxText } from '@/components/ui/TerminalSyntax'
-import { PINNED_STATUSES, STATUS_LABELS } from '@/config/project-status'
-import { type CatTheme, type TerminalColors, useThemeConfig } from '@/config/theme'
+import { VirtualList } from '@/components/ui/VirtualList'
+const PINNED_STATUSES: ProjectStatus[] = ['ongoing']
+const STATUS_LABELS: Record<ProjectStatus, { en: string; zh: string }> = {
+  archived: { en: 'Archived', zh: '已存档' },
+  completed: { en: 'Completed', zh: '已完成' },
+  ongoing: { en: 'In Progress', zh: '进行中' },
+  planned: { en: 'Planned', zh: '计划中' },
+}
 import { useColorMode } from '@/hooks/useColorMode'
-import { useLanguage } from '@/hooks/useLanguage'
 import { useLocalizedData } from '@/hooks/useLocalizedData'
 import { useT } from '@/hooks/useT'
-import { useTerminalTime } from '@/hooks/useTerminalTime'
 import { cn } from '@/lib/utils'
+import { getLocale } from '@/paraglide/runtime'
+import { type CatTheme, type TerminalColors, useActiveTheme } from '@/themes'
 import { linkIcon, withBase } from '@/utils/asset'
-import { highlightData } from '@/utils/highlightData'
+import { highlightData, HLC } from '@/utils/highlightData'
 
 type CatThemeWithAnim = CatTheme & { anim: string }
 type TabKey = 'all' | ProjectItem['category']
 type TP = ProjectItem & { id: string }
 
-const roleConfig: Record<
-  string,
-  { color: (d: boolean) => string; icon: React.ElementType; textKey: string }
-> = {
+const roleConfig: Record<string, { color: (d: boolean) => string; icon: React.ElementType; textKey: string }> = {
   independent: {
     color: (d) => (d ? '#ebcb8b' : '#c47d46'),
     icon: User,
@@ -56,14 +51,10 @@ const roleConfig: Record<
   },
 }
 
-
-
 const fmtDate = (v?: string) => {
   if (!v) return '—'
   const d = new Date(v)
-  return Number.isNaN(d.getTime())
-    ? '—'
-    : d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
 }
 const getYear = (v?: string) => {
   if (!v) return 'Unknown'
@@ -73,14 +64,13 @@ const getYear = (v?: string) => {
 
 const FlowNode: React.FC<{
   ct: CatTheme
-  hlc: { kw: string; num: string; str: string }
   isDark: boolean
   isLast: boolean
   item: TP
   onImageClick: (src: string, alt: string) => void
   tc: TerminalColors
-}> = ({ ct, hlc, isDark, item, onImageClick, tc }) => {
-  const { locale } = useLanguage()
+}> = ({ ct, isDark, item, onImageClick, tc }) => {
+  const locale = getLocale()
   const { t } = useT()
   const [expanded, setExpanded] = useState(false)
   const role = roleConfig[item.role ?? 'independent']
@@ -97,7 +87,6 @@ const FlowNode: React.FC<{
 
   return (
     <div className="flex items-start gap-3 md:gap-4 relative py-3">
-      {/* Connector line dot */}
       <div className="flex-shrink-0 mt-[6px] z-10">
         <div
           className={cn(
@@ -117,20 +106,14 @@ const FlowNode: React.FC<{
           <div className="h-0.5 w-4 rounded-full" style={{ backgroundColor: ct.color }} />
           <div className="flex items-center gap-1" style={{ color: ct.color }}>
             {React.createElement(ct.icon as React.ElementType, { className: 'w-2.5 h-2.5' })}
-            <span className="font-mono text-[10px] font-semibold tracking-wide uppercase">
-              {ct.label}
-            </span>
+            <span className="font-mono text-[10px] font-semibold tracking-wide uppercase">{ct.label}</span>
           </div>
-          <span className="text-[10px]" style={{ color: tc.border }}>
-            /
-          </span>
+          <span className="text-[10px] text-t-border!">/</span>
           <div className="flex items-center gap-1" style={{ color: role.color(isDark) }}>
             {React.createElement(role.icon, { className: 'w-[9px] h-[9px]' })}
             <span className="font-mono text-[10px] font-bold">{t(role.textKey)}</span>
           </div>
-          <span className="ml-auto flex-shrink-0 font-mono text-[10px]" style={{ color: tc.muted }}>
-            {fmtDate(item.date)}
-          </span>
+          <span className="ml-auto flex-shrink-0 font-mono text-[10px] text-t-muted!">{fmtDate(item.date)}</span>
         </div>
 
         <h4
@@ -141,12 +124,11 @@ const FlowNode: React.FC<{
           onClick={hasExpandable ? () => setExpanded((p) => !p) : undefined}
           style={{
             color: tc.text,
-            // hover color would be ct.color if I used classes, but I'll use inline styles for dynamic themes
           }}
         >
           {item.title}
           {item.featured && (
-            <span className="ml-2 text-xs" style={{ color: hlc.num }}>
+            <span className="ml-2 text-xs" style={{ color: HLC.num }}>
               ★
             </span>
           )}
@@ -168,12 +150,8 @@ const FlowNode: React.FC<{
             )}
             {item.badge && (
               <span
-                className="px-2 py-0.5 font-mono text-[10px] rounded-sm border"
-                style={{
-                  backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
-                  borderColor: tc.border,
-                  color: tc.secondary,
-                }}
+                className="px-2 py-0.5 font-mono text-[10px] rounded-sm border border-t-border! text-t-secondary!"
+                style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)' }}
               >
                 {item.badge}
               </span>
@@ -187,8 +165,7 @@ const FlowNode: React.FC<{
               <div
                 className="flex-shrink-0 w-full lg:w-[260px] rounded-sm overflow-hidden cursor-zoom-in group"
                 onClick={() => {
-                  if (item.featuredImage)
-                    onImageClick(withBase(item.featuredImage) ?? '', item.title)
+                  if (item.featuredImage) onImageClick(withBase(item.featuredImage), item.title)
                 }}
               >
                 <img
@@ -202,10 +179,8 @@ const FlowNode: React.FC<{
           )}
 
           <div className="flex-1 flex flex-col gap-2.5 justify-center min-w-0">
-            <p className="text-xs leading-relaxed" style={{ color: tc.secondary }}>
-              {highlightData(item.summary, hlc)}
-            </p>
-            <div className="h-px w-full opacity-40" style={{ backgroundColor: tc.border }} />
+            <p className="text-xs leading-relaxed text-t-secondary!">{highlightData(item.summary, HLC)}</p>
+            <div className="h-px w-full opacity-40 bg-t-border!" />
 
             <div className="flex flex-wrap gap-1.5">
               {res.map((r) => (
@@ -237,10 +212,7 @@ const FlowNode: React.FC<{
                     }}
                   >
                     <ChevronDown
-                      className={cn(
-                        'w-2 h-2 transition-transform duration-150',
-                        expanded && 'rotate-180',
-                      )}
+                      className={cn('w-2 h-2 transition-transform duration-150', expanded && 'rotate-180')}
                     />
                     <span>{expanded ? t('projects.less') : t('projects.details')}</span>
                   </button>
@@ -252,12 +224,9 @@ const FlowNode: React.FC<{
               <div className="flex flex-wrap gap-1.5">
                 {item.tags.map((t) => (
                   <span
-                    className="px-1.5 py-0.5 font-mono text-[10px] rounded-sm"
+                    className="px-1.5 py-0.5 font-mono text-[10px] rounded-sm text-t-muted!"
                     key={t}
-                    style={{
-                      backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
-                      color: tc.muted,
-                    }}
+                    style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)' }}
                   >
                     {t}
                   </span>
@@ -271,10 +240,7 @@ const FlowNode: React.FC<{
           <CollapsibleContent>
             <div className="flex flex-col gap-3 mt-3">
               {item.Content && (
-                <div
-                  className="text-xs leading-relaxed space-y-3 project-mdx-content"
-                  style={{ color: tc.secondary }}
-                >
+                <div className="text-xs leading-relaxed space-y-3 project-mdx-content text-t-secondary!">
                   <item.Content />
                 </div>
               )}
@@ -285,7 +251,7 @@ const FlowNode: React.FC<{
                       <span className="mr-1.5 flex-shrink-0" style={{ color: ct.color }}>
                         ▸
                       </span>
-                      <span style={{ color: tc.secondary }}>{highlightData(h, hlc)}</span>
+                      <span className="text-t-secondary!">{highlightData(h, HLC)}</span>
                     </div>
                   ))}
                 </div>
@@ -297,9 +263,7 @@ const FlowNode: React.FC<{
                     backgroundColor: isDark ? 'rgba(0,0,0,0.15)' : 'rgba(0,0,0,0.02)',
                   }}
                 >
-                  <p className="text-xs italic leading-relaxed" style={{ color: tc.muted }}>
-                    "{highlightData(item.story, hlc)}"
-                  </p>
+                  <p className="text-xs italic leading-relaxed text-t-muted!">"{highlightData(item.story, HLC)}"</p>
                 </div>
               )}
             </div>
@@ -315,17 +279,17 @@ const Projects: React.FC = () => {
   const isDark = colorMode === 'dark'
   const { t } = useT()
   const { projects: projectData, siteOwner } = useLocalizedData()
-  const formattedTime = useTerminalTime()
 
   const [activeTab, setActiveTab] = useState<TabKey>('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const deferredQuery = useDeferredValue(searchQuery)
   const [imgPreview, setImgPreview] = useState<null | { alt: string; src: string }>(null)
   const [isImgOpen, setImgOpen] = useState(false)
-  const { buildCategoryThemes, terminalPalette } = useThemeConfig()
-  const tc = terminalPalette.colors(isDark)
-  const hlc = { kw: tc.command, num: tc.highlight, str: tc.success }
+  const theme = useActiveTheme()
+  const tc = theme.terminal.colors(isDark)
+  const buildCategoryThemes = theme.categoryThemes
 
-  const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
 
   const themes = useMemo(() => {
     const base = buildCategoryThemes(isDark)
@@ -344,24 +308,14 @@ const Projects: React.FC = () => {
     return result
   }, [isDark, buildCategoryThemes])
 
-  const projects = useMemo<TP[]>(
-    () => projectData.map((p, i) => ({ ...p, id: `p-${i.toString()}` })),
-    [projectData],
-  )
+  const projects = useMemo<TP[]>(() => projectData.map((p, i) => ({ ...p, id: `p-${i.toString()}` })), [projectData])
 
   const tabs = useMemo(() => {
     const cnt: Record<string, number> = { all: projects.length }
     projects.forEach((p) => {
       cnt[p.category] = (cnt[p.category] ?? 0) + 1
     })
-    const cats: ProjectItem['category'][] = [
-      'robotics',
-      'nlp',
-      'web-app',
-      'data',
-      'tooling',
-      'healthcare',
-    ]
+    const cats: ProjectItem['category'][] = ['robotics', 'nlp', 'web-app', 'data', 'tooling', 'healthcare']
     return [
       {
         color: tc.info,
@@ -383,10 +337,9 @@ const Projects: React.FC = () => {
   }, [projects, themes, tc.info, t])
 
   const filtered = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase()
+    const q = deferredQuery.trim().toLowerCase()
 
     const isPinned = (p: TP) => {
-      // 1. Strictly check structured status field
       return p.status && (PINNED_STATUSES as string[]).includes(p.status)
     }
 
@@ -399,25 +352,21 @@ const Projects: React.FC = () => {
           .some((s) => s.toLowerCase().includes(q))
       })
       .sort((a, b) => {
-        // 1. Prioritize pinned projects
         const aPinned = isPinned(a)
         const bPinned = isPinned(b)
         if (aPinned && !bPinned) return -1
         if (!aPinned && bPinned) return 1
 
-        // 2. Sort by date (descending)
         const da = a.date ? Date.parse(a.date) : 0
         const db = b.date ? Date.parse(b.date) : 0
         if (da !== db) return db - da
 
-        // 3. Prioritize featured projects
         if (a.featured && !b.featured) return -1
         if (!a.featured && b.featured) return 1
 
-        // 4. Alphabetical fallback
         return (a.title || '').localeCompare(b.title || '')
       })
-  }, [projects, searchQuery, activeTab])
+  }, [projects, deferredQuery, activeTab])
 
   const yearGroups = useMemo(() => {
     const g: Record<string, TP[]> = {}
@@ -431,10 +380,7 @@ const Projects: React.FC = () => {
   }, [filtered])
 
   const virtualItems = useMemo(() => {
-    const items: (
-      | { count: number; type: 'header'; year: string }
-      | { data: TP; type: 'project' }
-    )[] = []
+    const items: ({ count: number; type: 'header'; year: string } | { data: TP; type: 'project' })[] = []
     yearGroups.forEach((group) => {
       items.push({ count: group.items.length, type: 'header', year: group.year })
       group.items.forEach((item) => {
@@ -444,22 +390,8 @@ const Projects: React.FC = () => {
     return items
   }, [yearGroups])
 
-  const virtualizer = useVirtualizer({
-    count: virtualItems.length,
-    estimateSize: (index) => (virtualItems[index].type === 'header' ? 32 : 220),
-    getScrollElement: () => scrollElement,
-    overscan: 5,
-    useFlushSync: false,
-  })
-
-  const totalIndep = useMemo(
-    () => projects.filter((p) => !p.role || p.role === 'independent').length,
-    [projects],
-  )
-  const filteredIndep = useMemo(
-    () => filtered.filter((p) => !p.role || p.role === 'independent').length,
-    [filtered],
-  )
+  const totalIndep = useMemo(() => projects.filter((p) => !p.role || p.role === 'independent').length, [projects])
+  const filteredIndep = useMemo(() => filtered.filter((p) => !p.role || p.role === 'independent').length, [filtered])
 
   const onImgClick = useCallback((src: string, alt: string) => {
     setImgPreview({ alt, src })
@@ -474,54 +406,23 @@ const Projects: React.FC = () => {
         <TerminalEntrance path="projects">
           <TerminalShell
             bodyClassName="p-0"
-            headerRight={
-              <div style={{ color: tc.highlight }}>
-                {formattedTime}
-              </div>
-            }
-            title={
-              <div className="flex items-center gap-1">
-                <SyntaxText type="keyword">const </SyntaxText>
-                <SyntaxText className="font-bold" type="variable">
-                  projects
-                </SyntaxText>
-                <SyntaxText type="punctuation"> = </SyntaxText>
-                <SyntaxText type="keyword">new </SyntaxText>
-                <SyntaxText className="font-bold" type="function">
-                  Portfolio
-                </SyntaxText>
-                <SyntaxText type="punctuation">(</SyntaxText>
-                <SyntaxText type="string">'showcase'</SyntaxText>
-                <SyntaxText type="punctuation">)</SyntaxText>
-              </div>
-            }
+            headerRight={<Clock className="text-t-highlight!" />}
+            title={<TerminalTitle arg="showcase" fn="Portfolio" name="projects" />}
             titleAlign="left"
             touchBar={
               <div className="flex items-center justify-between w-full">
-                <div className="truncate" style={{ color: tc.secondary }}>
-                  <span className="font-bold" style={{ color: tc.prompt }}>
-                    {siteOwner.terminalUsername}
-                  </span>
-                  <span className="mx-1" style={{ color: tc.border }}>
-                    ·
-                  </span>
-                  <span style={{ color: tc.highlight }}>{projects.length.toString()}</span>
+                <TouchBarSummary username={siteOwner.terminalUsername}>
+                  <span className="text-t-highlight!">{projects.length.toString()}</span>
                   <span> {t('projects.projectsAcross')} </span>
-                  <span style={{ color: tc.prompt }}>
+                  <span className="text-t-prompt!">
                     {totalIndep.toString()} {t('projects.independentlyBuilt')}
                   </span>
-                </div>
-                <div className="flex-shrink-0" style={{ color: tc.info }}>
-                  ~/projects/{activeTab === 'all' ? 'all' : activeTab}
-                </div>
+                </TouchBarSummary>
+                <div className="flex-shrink-0 text-t-info!">~/projects/{activeTab === 'all' ? 'all' : activeTab}</div>
               </div>
             }
           >
-            {/* Tab Bar */}
-            <div
-              className="flex overflow-x-auto border-b scrollbar-none"
-              style={{ backgroundColor: tc.tabBar, borderColor: tc.border }}
-            >
+            <div className="flex overflow-x-auto border-b scrollbar-none bg-t-tab-bar! border-t-border!">
               {tabs.map((tab) => {
                 const active = activeTab === tab.key
                 return (
@@ -538,13 +439,7 @@ const Projects: React.FC = () => {
                         color: active ? tab.color : tc.muted,
                       }}
                     >
-                      <div
-                        style={
-                          active && tab.key !== 'all'
-                            ? { animation: themes[tab.key].anim }
-                            : undefined
-                        }
-                      >
+                      <div style={active && tab.key !== 'all' ? { animation: themes[tab.key].anim } : undefined}>
                         {React.createElement(tab.icon as React.ElementType, {
                           className: 'w-3 h-3',
                         })}
@@ -557,12 +452,8 @@ const Projects: React.FC = () => {
               })}
             </div>
 
-            {/* Search Bar / Command Line */}
-            <div
-              className="flex items-center gap-2 px-4 py-2 border-b text-xs font-mono"
-              style={{ backgroundColor: tc.bg, borderColor: tc.border }}
-            >
-              <span className="flex-shrink-0" style={{ color: tc.prompt }}>
+            <div className="flex items-center gap-2 px-4 py-2 border-b text-xs font-mono bg-t-bg! border-t-border!">
+              <span className="flex-shrink-0 text-t-prompt!">
                 {siteOwner.terminalUsername}@projects:{promptPath}$
               </span>
               <input
@@ -575,106 +466,60 @@ const Projects: React.FC = () => {
               />
             </div>
 
-            {/* Projects Content Area */}
-            <div
-              className="overflow-y-auto max-h-[75vh] scrollbar-thin scrollbar-thumb-gray-500/50"
-              ref={setScrollElement}
-              style={{ backgroundColor: tc.bg, color: tc.text }}
-            >
-              <div className="px-3 md:px-4 lg:px-5 py-4">
-                <div
-                  key={`${activeTab}-${filtered.length.toString()}`}
-                  style={{
-                    height: `${virtualizer.getTotalSize().toString()}px`,
-                    minHeight: filtered.length > 0 ? '400px' : '0px',
-                    position: 'relative',
-                    width: '100%',
-                  }}
-                >
-                  {virtualizer.getVirtualItems().map((vItem) => {
-                    const item = virtualItems[vItem.index]
-                    return (
-                      <div
-                        data-index={vItem.index}
-                        key={vItem.key}
-                        ref={virtualizer.measureElement}
-                        style={{
-                          left: 0,
-                          position: 'absolute',
-                          top: 0,
-                          transform: `translateY(${vItem.start.toString()}px)`,
-                          width: '100%',
-                        }}
-                      >
-                        {item.type === 'header' ? (
-                          <div className="relative mb-2">
-                            <div className="flex items-center gap-2 pl-0.5">
-                              <span
-                                className="font-mono text-[10px] font-semibold tracking-wide"
-                                style={{ color: tc.highlight }}
-                              >
-                                {item.year}
-                              </span>
-                              <div
-                                className="flex-1 h-px opacity-30"
-                                style={{ backgroundColor: tc.border }}
-                              />
-                              <span className="font-mono text-[10px]" style={{ color: tc.muted }}>
-                                {item.count.toString()} {t('projects.projects')}
-                              </span>
-                            </div>
-                            {/* Vertical connector line (top part) */}
-                            <div
-                              className="absolute left-[7px] top-6 h-4 w-px opacity-30 z-0"
-                              style={{ backgroundColor: tc.border }}
-                            />
-                          </div>
-                        ) : (
-                          <div className="relative">
-                            {/* Vertical connector line */}
-                            <div
-                              className="absolute left-[7px] top-0 bottom-0 w-px opacity-30 z-0"
-                              style={{ backgroundColor: tc.border }}
-                            />
-                            <FlowNode
-                              ct={themes[item.data.category]}
-                              hlc={hlc}
-                              isDark={isDark}
-                              isLast={false} // idx === group.items.length - 1
-                              item={item.data}
-                              onImageClick={onImgClick}
-                              tc={tc}
-                            />
-                          </div>
-                        )}
+            <VirtualList
+              className="overflow-y-auto max-h-[75vh] scrollbar-thin scrollbar-thumb-gray-500/50 bg-t-bg! text-t-text!"
+              contentClassName="px-3 md:px-4 lg:px-5 py-4"
+              empty={
+                filtered.length === 0 && (
+                  <div className="px-4 py-8 text-center">
+                    <p className="text-sm text-t-highlight!">{t('projects.noMatches')}</p>
+                    <p className="text-xs mt-1 text-t-secondary!">{t('projects.tryAdjustingSearch')}</p>
+                  </div>
+                )
+              }
+              estimateSize={(index) => (virtualItems[index].type === 'header' ? 32 : 220)}
+              getKey={(item) => (item.type === 'header' ? `header-${item.year}` : item.data.id)}
+              items={virtualItems}
+              minHeight={filtered.length > 0 ? '400px' : '0px'}
+              renderRow={(item, _index, attrs) => (
+                <div {...attrs}>
+                  {item.type === 'header' ? (
+                    <div className="relative mb-2">
+                      <div className="flex items-center gap-2 pl-0.5">
+                        <span className="font-mono text-[10px] font-semibold tracking-wide text-t-highlight!">
+                          {item.year}
+                        </span>
+                        <div className="flex-1 h-px opacity-30 bg-t-border!" />
+                        <span className="font-mono text-[10px] text-t-muted!">
+                          {item.count.toString()} {t('projects.projects')}
+                        </span>
                       </div>
-                    )
-                  })}
-                </div>
-              </div>
-
-              {filtered.length === 0 && (
-                <div className="px-4 py-8 text-center">
-                  <p className="text-sm" style={{ color: tc.highlight }}>
-                    {t('projects.noMatches')}
-                  </p>
-                  <p className="text-xs mt-1" style={{ color: tc.secondary }}>
-                    {t('projects.tryAdjustingSearch')}
-                  </p>
+                      <div className="absolute left-[7px] top-6 h-4 w-px opacity-30 z-0 bg-t-border!" />
+                    </div>
+                  ) : (
+                    <div className="relative">
+                      <div className="absolute left-[7px] top-0 bottom-0 w-px opacity-30 z-0 bg-t-border!" />
+                      <FlowNode
+                        ct={themes[item.data.category]}
+                        isDark={isDark}
+                        isLast={false} // idx === group.items.length - 1
+                        item={item.data}
+                        onImageClick={onImgClick}
+                        tc={tc}
+                      />
+                    </div>
+                  )}
                 </div>
               )}
-            </div>
+              scrollRef={scrollRef}
+            />
 
-            {/* Footer Status Bar */}
-            <div
-              className="flex flex-wrap items-center justify-between gap-2 px-4 py-1.5 border-t text-[10px] font-mono"
-              style={{ backgroundColor: tc.header, borderColor: tc.border, color: tc.muted }}
-            >
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-1.5 border-t text-[10px] font-mono bg-t-header! border-t-border! text-t-muted!">
               <div className="flex items-center gap-3">
                 <span>
                   {filtered.length.toString()}/{projects.length.toString()} {t('projects.shown')}
                 </span>
-                <div className="flex items-center gap-1 font-bold" style={{ color: tc.success }}>
+                <div className="flex items-center gap-1 font-bold text-t-success!">
                   <User className="w-[9px] h-[9px]" />
                   <span>
                     {filteredIndep.toString()} {t('projects.independent')}
@@ -682,17 +527,16 @@ const Projects: React.FC = () => {
                 </div>
               </div>
               <div className="flex items-center gap-1">
-                <span style={{ color: tc.prompt }}>
+                <span className="text-t-prompt!">
                   {siteOwner.terminalUsername}@projects:{promptPath}$
                 </span>
-                <div className="w-1.5 h-3 animate-pulse" style={{ backgroundColor: tc.prompt }} />
+                <div className="w-1.5 h-3 animate-pulse bg-t-prompt!" />
               </div>
             </div>
           </TerminalShell>
         </TerminalEntrance>
       </div>
 
-      {/* Image Preview Dialog */}
       <Dialog onOpenChange={setImgOpen} open={isImgOpen}>
         <DialogOverlay className="bg-black/80 backdrop-blur-sm z-[100]" />
         <DialogContent className="max-w-4xl p-0 overflow-hidden bg-transparent border-none z-[101]">

@@ -24,8 +24,7 @@ const publicationLinks = [
 const PublicationRow = ({ names, pub }: { names: string[]; pub: Publication }) => {
   const { t } = useT()
   const image = withBase(pub.featuredImage)
-  const venue =
-    pub.status === 'under-review' ? t('publications.underReview') : formatPublicationVenue(pub)
+  const venue = pub.status === 'under-review' ? t('publications.underReview') : formatPublicationVenue(pub)
 
   return (
     <article className="grid gap-x-5 gap-y-3 px-4 py-5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:px-6 md:grid-cols-[12rem_minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)]">
@@ -37,12 +36,7 @@ const PublicationRow = ({ names, pub }: { names: string[]; pub: Publication }) =
               className="group relative h-fit w-full max-w-80 cursor-zoom-in overflow-hidden rounded-md border border-border bg-white"
               type="button"
             >
-              <img
-                alt=""
-                className="aspect-[16/10] w-full object-contain p-1.5"
-                loading="lazy"
-                src={image}
-              />
+              <img alt="" className="aspect-[16/10] w-full object-contain p-1.5" loading="lazy" src={image} />
               <Scan
                 aria-hidden="true"
                 className="absolute right-1.5 bottom-1.5 size-5 rounded bg-white/95 p-0.5 text-slate-700 opacity-0 group-focus-visible:opacity-100 group-hover:opacity-100"
@@ -54,11 +48,7 @@ const PublicationRow = ({ names, pub }: { names: string[]; pub: Publication }) =
             className="z-[1100] w-[calc(100%-2rem)] max-w-5xl rounded-xl bg-card p-4"
           >
             <DialogTitle className="pr-5 text-base">{pub.title}</DialogTitle>
-            <img
-              alt={pub.title}
-              className="max-h-[75vh] w-full rounded-md bg-white object-contain"
-              src={image}
-            />
+            <img alt={pub.title} className="max-h-[75vh] w-full rounded-md bg-white object-contain" src={image} />
           </DialogContent>
         </Dialog>
       ) : (
@@ -83,19 +73,13 @@ const PublicationRow = ({ names, pub }: { names: string[]; pub: Publication }) =
           {pub.authors.map((author, index) => (
             <Fragment key={author}>
               {index > 0 && ', '}
-              <span
-                className={names.includes(author) ? 'font-semibold text-foreground' : undefined}
-              >
+              <span className={names.includes(author) ? 'font-semibold text-foreground' : undefined}>
                 {author}
-                {pub.isCoFirst && pub.coFirstAuthors?.includes(author) && (
-                  <sup className="text-primary">*</sup>
-                )}
+                {pub.isCoFirst && pub.coFirstAuthors?.includes(author) && <sup className="text-primary">*</sup>}
               </span>
             </Fragment>
           ))}
-          {pub.isCoFirst && (
-            <span className="ml-2 text-xs italic">{t('about.equalContribution')}</span>
-          )}
+          {pub.isCoFirst && <span className="ml-2 text-xs italic">{t('about.equalContribution')}</span>}
         </p>
         <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
           {publicationLinks.map(([key, label]) => {
@@ -152,10 +136,7 @@ const SelectedPublicationsSection = () => {
         title={`${siteOwner.terminalUsername}@${siteOwner.terminalHostname} — zsh — ~/publications`}
       >
         <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 border-b border-border px-4 py-4 sm:px-6">
-          <h2
-            className="flex items-baseline text-base font-bold sm:text-lg"
-            id="selected-publications"
-          >
+          <h2 className="flex items-baseline text-base font-bold sm:text-lg" id="selected-publications">
             <span aria-hidden="true">
               <CommandPrompt type="arrow" />
             </span>

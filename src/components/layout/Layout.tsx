@@ -1,16 +1,10 @@
-import React from 'react'
+import type { ReactNode } from 'react'
 
-import { RouteConsoleTrigger } from '@/components/animations/RouteConsoleTrigger'
+import Navbar from '@/components/layout/Navbar'
 import { useColorMode } from '@/hooks/useColorMode'
-import { useSlot } from '@/templates/hooks'
 
-interface LayoutProps {
-  children: React.ReactNode
-}
-
-const Layout: React.FC<LayoutProps> = ({ children }) => {
+const Layout = ({ children }: { children: ReactNode }) => {
   const { colorMode } = useColorMode()
-  const NavbarSlot = useSlot('navbar')
 
   return (
     <div
@@ -20,10 +14,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           : 'min-h-screen w-full overflow-x-hidden'
       }
     >
-      {React.createElement(NavbarSlot)}
-      <main className="block w-full px-3 md:px-4 lg:px-6">
-        <RouteConsoleTrigger>{children}</RouteConsoleTrigger>
-      </main>
+      <Navbar />
+      <main className="block w-full px-3 md:px-4 lg:px-6">{children}</main>
     </div>
   )
 }

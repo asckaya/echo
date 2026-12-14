@@ -30,6 +30,7 @@ dist-ssr
 .wrangler
 .claude
 .agents
+.codex
 .tanstack
 
 # Local MCP configs (contains private absolute paths)

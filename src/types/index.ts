@@ -13,16 +13,17 @@ import type {
   ProjectCategorySchema,
   ProjectFrontmatterSchema,
   ProjectLinkSchema,
+  ProjectStatusSchema,
   PublicationFrontmatterSchema,
   ResearchSchema,
   RoleTypeSchema,
+  SiteConfigSchema,
   SkillSchema,
   TalkSchema,
   TeachingEntrySchema,
   VenueTypeSchema,
 } from '@/schemas'
 
-/** Frontmatter fields + the MDX component tree rendered from the markdown body. */
 export type About = z.infer<typeof AboutFrontmatterSchema> & {
   Content?: React.ComponentType
   slug?: string
@@ -36,7 +37,6 @@ export type ExperienceCategory = z.infer<typeof ExperienceCategorySchema>
 
 export type ExperienceEntry = z.infer<typeof ExperienceEntrySchema>
 
-/** Shape of experience.json — education block + timeline entries. */
 export type ExperienceJson = z.infer<typeof ExperienceJsonSchema>
 
 export type JourneyPhase = z.infer<typeof JourneyPhaseSchema>
@@ -54,6 +54,8 @@ export type ProjectItem = z.infer<typeof ProjectFrontmatterSchema> & {
 
 export type ProjectLink = z.infer<typeof ProjectLinkSchema>
 
+export type ProjectStatus = z.infer<typeof ProjectStatusSchema>
+
 export type Publication = z.infer<typeof PublicationFrontmatterSchema> & {
   Content?: React.ComponentType
   slug: string
@@ -62,6 +64,8 @@ export type Publication = z.infer<typeof PublicationFrontmatterSchema> & {
 export type Research = z.infer<typeof ResearchSchema>
 
 export type RoleType = z.infer<typeof RoleTypeSchema>
+
+export type SiteConfig = z.infer<typeof SiteConfigSchema>
 
 export type Skill = z.infer<typeof SkillSchema>
 

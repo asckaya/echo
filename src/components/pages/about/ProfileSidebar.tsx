@@ -34,21 +34,14 @@ export const ProfileSidebar: React.FC = () => {
   const getIcon = (s: SkillItem) => (typeof s === 'string' ? undefined : s.icon)
 
   return (
-    <TerminalShell
-      bodyClassName="flex flex-col p-0"
-      statusBar={<TerminalStatusBar compact />}
-      title="whoami"
-    >
+    <TerminalShell bodyClassName="flex flex-col p-0" statusBar={<TerminalStatusBar compact />} title="whoami">
       <div className="flex flex-col">
-        {/* Avatar + Name */}
         <div className="flex flex-col items-center gap-3 pb-4 pt-6 px-5">
           <MotionHover>
             <img
               alt={siteOwner.name.full}
               className="rounded-xl object-cover h-24 w-24 md:h-28 md:w-28 lg:h-32 lg:w-32"
-              src={withBase(
-                siteConfig.avatar ? `images/${siteConfig.avatar}` : 'images/avatar.png',
-              )}
+              src={withBase(siteConfig.avatar ? `images/${siteConfig.avatar}` : 'images/avatar.png')}
               style={{ border: `2px solid ${tc.avatarBorder}` }}
             />
           </MotionHover>
@@ -65,7 +58,6 @@ export const ProfileSidebar: React.FC = () => {
 
         <div className="h-px w-full" style={{ backgroundColor: tc.divider }} />
 
-        {/* Meta info */}
         <div className="flex flex-col gap-2.5 px-5 py-4">
           {siteOwner.contact.location && (
             <div className="flex items-center gap-2.5">
@@ -108,7 +100,6 @@ export const ProfileSidebar: React.FC = () => {
 
         <div className="h-px w-full" style={{ backgroundColor: tc.divider }} />
 
-        {/* Social links */}
         {heroSocialIcons.length > 0 && (
           <>
             <div className="flex flex-wrap gap-2 px-5 py-3">
@@ -138,15 +129,11 @@ export const ProfileSidebar: React.FC = () => {
           </>
         )}
 
-        {/* Skills */}
         {skills.length > 0 && (
           <div className="px-5 py-4">
             <div className="flex items-center gap-2 mb-3">
               <div className="bg-cyan-400 rounded-full h-0.5 w-3" />
-              <p
-                className="font-mono text-xs font-semibold tracking-wider uppercase"
-                style={{ color: tc.heading }}
-              >
+              <p className="font-mono text-xs font-semibold tracking-wider uppercase" style={{ color: tc.heading }}>
                 {t('about.skills')}
               </p>
             </div>
@@ -163,13 +150,7 @@ export const ProfileSidebar: React.FC = () => {
                   {(() => {
                     const iconName = getIcon(skill)
                     if (!iconName) return null
-                    return (
-                      <DynamicIcon
-                        className="h-2.5 w-2.5"
-                        name={iconName}
-                        style={{ color: tc.skillIcon }}
-                      />
-                    )
+                    return <DynamicIcon className="h-2.5 w-2.5" name={iconName} style={{ color: tc.skillIcon }} />
                   })()}
                   <p>{getName(skill)}</p>
                 </div>

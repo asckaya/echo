@@ -1,18 +1,13 @@
 import { ArrowUpRight } from 'lucide-react'
 
-import type { NewsDisplaySlotProps } from '@/templates/slots'
+import type { NewsItem } from '@/types'
 
 import { TerminalShell } from '@/components/ui/TerminalShell'
-import {
-  CommandPrompt,
-  StatusGroup,
-  StatusSegment,
-  SyntaxText,
-} from '@/components/ui/TerminalSyntax'
+import { CommandPrompt, StatusGroup, StatusSegment, SyntaxText } from '@/components/ui/TerminalSyntax'
 import { useLocalizedData } from '@/hooks/useLocalizedData'
 import { useT } from '@/hooks/useT'
 
-const NewsTimeline = ({ news }: NewsDisplaySlotProps) => {
+const NewsTimeline = ({ news }: { news: NewsItem[] }) => {
   const { siteOwner } = useLocalizedData()
   const { t } = useT()
 

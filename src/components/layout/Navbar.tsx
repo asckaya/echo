@@ -1,16 +1,30 @@
 import { Link } from '@tanstack/react-router'
-import { BookOpen, Code, Compass, FileText, Languages, Menu, Milestone, Monitor, Moon, Sun, Terminal, User, X } from 'lucide-react'
+import {
+  BookOpen,
+  Code,
+  Compass,
+  FileText,
+  Languages,
+  Menu,
+  Milestone,
+  Monitor,
+  Moon,
+  Sun,
+  Terminal,
+  User,
+  X,
+} from 'lucide-react'
 import React, { useState } from 'react'
 
 import { MotionHover } from '@/components/animations/MotionList'
 import { ThemePicker } from '@/components/layout/ThemePicker'
 import { Button } from '@/components/ui/button'
 import DynamicIcon from '@/components/ui/DynamicIcon'
-import { useUiStore } from '@/hooks/uiStore'
 import { useColorMode } from '@/hooks/useColorMode'
 import { useLocalizedData } from '@/hooks/useLocalizedData'
 import { useT } from '@/hooks/useT'
 import { getLocale, setLocale } from '@/paraglide/runtime'
+import { useUiStore } from '@/themes/store'
 
 const getNavIcon = (path: string) => {
   switch (path) {
@@ -45,9 +59,7 @@ const Navbar: React.FC = () => {
     const nextLang = currentLang === 'zh' ? 'en' : 'zh'
     const result = setLocale(nextLang)
     if (result instanceof Promise) {
-      result.catch(() => {
-        /* Handle error */
-      })
+      result.catch(() => undefined)
     }
   }
 
@@ -63,14 +75,17 @@ const Navbar: React.FC = () => {
     { href: siteOwner.social.github, icon: 'fa6-brands:github', label: 'GitHub' },
     { href: siteOwner.social.linkedin, icon: 'fa6-brands:linkedin', label: 'LinkedIn' },
     { href: siteOwner.social.medium, icon: 'simple-icons:medium', label: 'Medium' },
-    { href: siteOwner.social.googleScholar, icon: 'simple-icons:googlescholar', label: 'Google Scholar' },
+    {
+      href: siteOwner.social.googleScholar,
+      icon: 'simple-icons:googlescholar',
+      label: 'Google Scholar',
+    },
   ].filter((link) => link.href)
 
   return (
     <nav className="sticky top-0 w-full z-[1000] py-2 md:py-3 bg-[var(--bg-color)]/80 backdrop-blur-md border-b border-[var(--border-color)] transition-all duration-300">
       <div className="max-w-screen-2xl mx-auto px-4 md:px-6 lg:px-8">
         <div className="flex items-center justify-between h-full">
-          {/* Left: Logo & Mobile Toggle */}
           <div className="flex items-center gap-3">
             <div className="lg:hidden">
               <MotionHover>
@@ -86,7 +101,11 @@ const Navbar: React.FC = () => {
               </MotionHover>
             </div>
             <MotionHover>
-              <Link className="flex items-center gap-2 font-mono text-sm md:text-base font-bold no-underline" onClick={onClose} to="/">
+              <Link
+                className="flex items-center gap-2 font-mono text-sm md:text-base font-bold no-underline"
+                onClick={onClose}
+                to="/"
+              >
                 <img
                   alt={siteOwner.branding.siteName}
                   className="h-7 w-7 transition-opacity hover:opacity-80"
@@ -99,13 +118,11 @@ const Navbar: React.FC = () => {
             </MotionHover>
           </div>
 
-          {/* Center: Desktop Navigation (Hidden on small screens) */}
           <div className="hidden lg:flex items-center justify-center gap-1 xl:gap-4 mx-4">
             {navItems.map((item) => (
               <Link
                 activeProps={{
-                  className:
-                    'text-[var(--accent-color)] font-semibold border-b-2 border-[var(--accent-color)]',
+                  className: 'text-[var(--accent-color)] font-semibold border-b-2 border-[var(--accent-color)]',
                 }}
                 className="px-3 py-2 text-[var(--text-color)] text-sm xl:text-base no-underline transition-all duration-200 hover:text-[var(--accent-color)]"
                 inactiveProps={{
@@ -116,7 +133,9 @@ const Navbar: React.FC = () => {
               >
                 <MotionHover>
                   <span className="flex items-center gap-1.5 font-mono">
-                    {React.createElement(getNavIcon(item.path), { className: 'h-4 w-4 opacity-70' })}
+                    {React.createElement(getNavIcon(item.path), {
+                      className: 'h-4 w-4 opacity-70',
+                    })}
                     <span>{t(item.labelKey)}</span>
                   </span>
                 </MotionHover>
@@ -124,9 +143,7 @@ const Navbar: React.FC = () => {
             ))}
           </div>
 
-          {/* Right: Socials & Utilities */}
           <div className="flex items-center gap-2 md:gap-4 lg:gap-6">
-            {/* Social Links (Hidden on small screens) */}
             <div className="hidden xl:flex items-center gap-3">
               {socialLinks.map((link) => (
                 <a
@@ -143,7 +160,6 @@ const Navbar: React.FC = () => {
               ))}
             </div>
 
-            {/* Utility Icons (Always visible or adaptive) */}
             <div className="flex items-center gap-1 border-l border-[var(--border-color)] pl-2 md:pl-4">
               <Button
                 aria-label={t('aria.toggleLanguage')}
@@ -179,11 +195,7 @@ const Navbar: React.FC = () => {
                 variant="ghost"
               >
                 <MotionHover>
-                  {colorMode === 'dark' ? (
-                    <Sun className="h-5 w-5" />
-                  ) : (
-                    <Moon className="h-5 w-5" />
-                  )}
+                  {colorMode === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
                 </MotionHover>
               </Button>
             </div>
@@ -191,7 +203,6 @@ const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
       {isOpen && (
         <div className="lg:hidden mt-3 px-4 border-t border-[var(--border-color)] pt-4 animate-fade-in-down animate-duration-300">
           <div className="flex flex-col items-stretch gap-2 bg-[var(--bg-color)]">
@@ -207,7 +218,9 @@ const Navbar: React.FC = () => {
               >
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-2 font-mono text-sm">
-                    {React.createElement(getNavIcon(item.path), { className: 'h-4 w-4 opacity-70 text-[var(--accent-color)]' })}
+                    {React.createElement(getNavIcon(item.path), {
+                      className: 'h-4 w-4 opacity-70 text-[var(--accent-color)]',
+                    })}
                     <span>{t(item.labelKey)}</span>
                   </span>
                   <span className="text-[var(--secondary-text)] opacity-30">→</span>

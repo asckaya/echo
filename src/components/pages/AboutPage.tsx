@@ -16,21 +16,17 @@ const AboutPage: React.FC = () => {
           <AboutPageHeader />
 
           <div className="flex flex-col lg:flex-row items-start gap-6 lg:gap-8 mt-6">
-            {/* Sidebar */}
             <div className="w-full lg:w-[280px] xl:w-[300px] flex-shrink-0">
               <MotionBox delay={0.1}>
                 <ProfileSidebar />
               </MotionBox>
             </div>
 
-            {/* Main content */}
             <div className="flex-1 min-w-0">
               <MotionBox delay={0.2}>
                 <div className="flex flex-col gap-6 md:gap-7 lg:gap-8">
-                  {/* Typewriter terminal — self intro */}
                   <TerminalTypewriter />
 
-                  {/* Bio */}
                   <BioSection />
                 </div>
               </MotionBox>

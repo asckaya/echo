@@ -2,11 +2,11 @@ import { Link, useRouter } from '@tanstack/react-router'
 import React, { useEffect, useMemo, useState } from 'react'
 
 import { MotionHover } from '@/components/animations/MotionList'
-import { useThemeConfig } from '@/config/theme'
 import { useColorMode } from '@/hooks/useColorMode'
 import { useLocalizedData } from '@/hooks/useLocalizedData'
 import { useT } from '@/hooks/useT'
 import { cn } from '@/lib/utils'
+import { useActiveTheme } from '@/themes'
 
 const TYPING_SPEED = 20
 const LOG_SPEED = 15
@@ -24,8 +24,8 @@ const NotFound: React.FC = () => {
   const router = useRouter()
   const { colorMode } = useColorMode()
   const isDark = colorMode === 'dark'
-  const { terminalPalette } = useThemeConfig()
-  const tc = terminalPalette.colors(isDark)
+  const theme = useActiveTheme()
+  const tc = theme.terminal.colors(isDark)
   const { siteOwner } = useLocalizedData()
 
   const username = siteOwner.terminalUsername
@@ -54,13 +54,11 @@ const NotFound: React.FC = () => {
     [],
   )
 
-  // Cursor blink
   useEffect(() => {
     const id = setInterval(() => setCursorOn((v) => !v), 530)
     return () => clearInterval(id)
   }, [])
 
-  // Stage 1: Type command
   useEffect(() => {
     if (commandText.length < command.length) {
       const timeout = setTimeout(() => {
@@ -73,7 +71,6 @@ const NotFound: React.FC = () => {
     }
   }, [commandText, command, showLogs])
 
-  // Stage 2: Show logs
   useEffect(() => {
     if (showLogs && logs.length < connectionLogs.length) {
       const timeout = setTimeout(
@@ -93,26 +90,19 @@ const NotFound: React.FC = () => {
 
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-160px)] p-4 relative">
-      {/* Background Glow */}
       <div
-        className="absolute left-1/2 top-[45%] -translate-x-1/2 -translate-y-1/2 w-[400px] h-[300px] rounded-full blur-[120px] pointer-events-none -z-10"
-        style={{
-          backgroundColor: tc.highlight,
-          opacity: isDark ? 0.15 : 0.05,
-        }}
+        className="absolute left-1/2 top-[45%] -translate-x-1/2 -translate-y-1/2 w-[400px] h-[300px] rounded-full blur-[120px] pointer-events-none -z-10 bg-t-highlight!"
+        style={{ opacity: isDark ? 0.15 : 0.05 }}
       />
 
       <div className="flex flex-col gap-10 max-w-[640px] w-full items-center">
         <div
-          className="w-full rounded-xl border font-mono text-xs md:text-sm overflow-hidden relative transition-shadow duration-300"
+          className="w-full rounded-xl border font-mono text-xs md:text-sm overflow-hidden relative transition-shadow duration-300 bg-t-bg! border-t-border!"
           style={{
             animation: 'flicker 0.15s infinite alternate',
-            backgroundColor: tc.bg,
-            borderColor: tc.border,
             boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.6)' : '0 10px 30px rgba(0,0,0,0.1)',
           }}
         >
-          {/* CRT Overlay */}
           <div
             className="absolute inset-0 pointer-events-none z-10"
             style={{
@@ -125,43 +115,29 @@ const NotFound: React.FC = () => {
             className="absolute left-0 -top-[100px] w-full h-[100px] pointer-events-none z-[11]"
             style={{
               animation: 'scanline 8s linear infinite',
-              background:
-                'linear-gradient(to bottom, transparent 0%, rgba(32, 255, 32, 0.02) 50%, transparent 100%)',
+              background: 'linear-gradient(to bottom, transparent 0%, rgba(32, 255, 32, 0.02) 50%, transparent 100%)',
             }}
           />
 
-          {/* macOS-style title bar */}
-          <div
-            className="flex items-center px-4 py-2.5 border-b relative"
-            style={{ backgroundColor: tc.header, borderColor: tc.border }}
-          >
+          <div className="flex items-center px-4 py-2.5 border-b relative bg-t-header! border-t-border!">
             <div className="flex items-center gap-1.5">
               <div className="w-[11px] h-[11px] rounded-full bg-[#ff5f57] flex-shrink-0" />
               <div className="w-[11px] h-[11px] rounded-full bg-[#febc2e] flex-shrink-0" />
               <div className="w-[11px] h-[11px] rounded-full bg-[#28c840] flex-shrink-0" />
             </div>
-            <div
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-xs tracking-wide pointer-events-none whitespace-nowrap"
-              style={{ color: tc.secondary }}
-            >
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-xs tracking-wide pointer-events-none whitespace-nowrap text-t-secondary!">
               {username} — 404.sh
             </div>
           </div>
 
-          {/* Terminal body */}
           <div className="px-4 md:px-6 py-4 md:py-5 leading-relaxed">
             <div className={cn('flex flex-wrap items-center gap-2', showLogs ? 'mb-2' : 'mb-0')}>
-              <span style={{ color: tc.prompt }}>{prompt}</span>
-              <span className="whitespace-pre" style={{ color: tc.text }}>
-                {commandText}
-              </span>
+              <span className="text-t-prompt!">{prompt}</span>
+              <span className="whitespace-pre text-t-text!">{commandText}</span>
               {!showLogs && (
                 <div
-                  className="inline-block w-[0.58em] h-[1.15em] ml-0.5 rounded-[1px] transition-opacity duration-75"
-                  style={{
-                    backgroundColor: tc.text,
-                    opacity: cursorOn ? 0.85 : 0,
-                  }}
+                  className="inline-block w-[0.58em] h-[1.15em] ml-0.5 rounded-[1px] transition-opacity duration-75 bg-t-text!"
+                  style={{ opacity: cursorOn ? 0.85 : 0 }}
                 />
               )}
             </div>
@@ -169,7 +145,7 @@ const NotFound: React.FC = () => {
             {showLogs && (
               <div className="mb-4">
                 {logs.map((log, i) => (
-                  <div className="text-xs" key={i} style={{ color: tc.muted }}>
+                  <div className="text-xs text-t-muted!" key={i}>
                     {log}
                   </div>
                 ))}
@@ -178,56 +154,37 @@ const NotFound: React.FC = () => {
 
             {showFinalResponse && (
               <div className="text-xs">
-                <div
-                  className="animate-fade-in"
-                  style={{ animationDelay: '0.05s', color: tc.secondary }}
-                >
+                <div className="animate-fade-in text-t-secondary!" style={{ animationDelay: '0.05s' }}>
                   HTTP/1.1 404 Not Found
                 </div>
-                <div
-                  className="animate-fade-in"
-                  style={{ animationDelay: '0.1s', color: tc.secondary }}
-                >
+                <div className="animate-fade-in text-t-secondary!" style={{ animationDelay: '0.1s' }}>
                   {t('notFound.date', 'Date:')} {currentDate}
                 </div>
-                <div
-                  className="animate-fade-in"
-                  style={{ animationDelay: '0.15s', color: tc.secondary }}
-                >
+                <div className="animate-fade-in text-t-secondary!" style={{ animationDelay: '0.15s' }}>
                   {t('notFound.contentType', 'Content-Type: text/plain')}
                 </div>
                 <div className="h-4" />
 
-                {/* ASCII Art 404 */}
                 <div
-                  className="whitespace-pre font-mono animate-fade-in"
-                  style={{ animationDelay: '0.3s', color: tc.error }}
+                  className="whitespace-pre font-mono animate-fade-in text-t-error!"
+                  style={{ animationDelay: '0.3s' }}
                 >
                   {ASCII_404}
                 </div>
 
                 <div className="h-4" />
-                <div
-                  className="font-bold animate-fade-in"
-                  style={{ animationDelay: '0.5s', color: tc.error }}
-                >
+                <div className="font-bold animate-fade-in text-t-error!" style={{ animationDelay: '0.5s' }}>
                   {t('notFound.errorMessage', 'Error: 404 Page Not Found')}
                 </div>
-                <div
-                  className="mt-2 animate-fade-in"
-                  style={{ animationDelay: '0.7s', color: tc.muted }}
-                >
+                <div className="mt-2 animate-fade-in text-t-muted!" style={{ animationDelay: '0.7s' }}>
                   {t('notFound.description', 'The requested URL was not found on this server.')}
                 </div>
 
                 <div className="flex items-center gap-4 mt-6">
-                  <span style={{ color: tc.prompt }}>{prompt}</span>
+                  <span className="text-t-prompt!">{prompt}</span>
                   <div
-                    className="inline-block w-[0.58em] h-[1.15em] ml-0.5 rounded-[1px] transition-opacity duration-75"
-                    style={{
-                      backgroundColor: tc.text,
-                      opacity: cursorOn ? 0.85 : 0,
-                    }}
+                    className="inline-block w-[0.58em] h-[1.15em] ml-0.5 rounded-[1px] transition-opacity duration-75 bg-t-text!"
+                    style={{ opacity: cursorOn ? 0.85 : 0 }}
                   />
                 </div>
               </div>
@@ -235,7 +192,6 @@ const NotFound: React.FC = () => {
           </div>
         </div>
 
-        {/* Buttons */}
         <div
           className={cn(
             'flex items-center gap-6 transition-opacity duration-500',
@@ -245,17 +201,10 @@ const NotFound: React.FC = () => {
         >
           <MotionHover>
             <Link
-              className="flex items-center gap-2 px-4 py-2 bg-transparent border rounded-md font-mono text-sm transition-all duration-200 hover:-translate-y-0.5 no-underline"
-              style={{
-                backgroundColor: tc.bg,
-                borderColor: tc.border,
-                color: tc.secondary,
-              }}
+              className="flex items-center gap-2 px-4 py-2 bg-transparent border rounded-md font-mono text-sm transition-all duration-200 hover:-translate-y-0.5 no-underline bg-t-bg! border-t-border! text-t-secondary!"
               to="/"
             >
-              <span className="font-bold" style={{ color: tc.prompt }}>
-                ~
-              </span>
+              <span className="font-bold text-t-prompt!">~</span>
               <span>{t('notFound.returnHome', 'cd ~')}</span>
             </Link>
           </MotionHover>
@@ -270,9 +219,7 @@ const NotFound: React.FC = () => {
                 color: tc.secondary,
               }}
             >
-              <span className="font-bold" style={{ color: tc.muted }}>
-                ←
-              </span>
+              <span className="font-bold text-t-muted!">←</span>
               <span>{t('notFound.goBack', 'history -1')}</span>
             </button>
           </MotionHover>

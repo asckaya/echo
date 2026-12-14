@@ -39,11 +39,7 @@ const TeachingSection: React.FC = () => {
         </div>
         <div className="flex flex-col">
           {teaching.map((entry, i) => (
-            <div
-              className="flex items-start gap-3 border-b py-2.5"
-              key={i}
-              style={{ borderColor: tc.border }}
-            >
+            <div className="flex items-start gap-3 border-b py-2.5" key={i} style={{ borderColor: tc.border }}>
               <div className="flex-shrink-0 mt-[2px]">
                 <DynamicIcon
                   className="h-3.5 w-3.5"
@@ -80,10 +76,7 @@ const TeachingSection: React.FC = () => {
                   </p>
                 )}
               </div>
-              <span
-                className="flex-shrink-0 font-mono text-[10px] whitespace-nowrap"
-                style={{ color: tc.muted }}
-              >
+              <span className="flex-shrink-0 font-mono text-[10px] whitespace-nowrap" style={{ color: tc.muted }}>
                 {entry.semester}
               </span>
             </div>

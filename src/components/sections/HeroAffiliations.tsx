@@ -1,13 +1,6 @@
-import {
-  ArrowUpRight,
-  BrainCircuit,
-  FlaskConical,
-  GitFork,
-  GraduationCap,
-  Radar,
-} from 'lucide-react'
+import { ArrowUpRight, BrainCircuit, FlaskConical, GitFork, GraduationCap, Radar } from 'lucide-react'
 
-import type { HeroSlotProps } from '@/templates/slots'
+import type { HeroSectionProps } from '@/components/sections/HeroSection'
 
 import { useLocalizedData } from '@/hooks/useLocalizedData'
 import { useT } from '@/hooks/useT'
@@ -17,10 +10,7 @@ const researchIcons: Partial<Record<string, typeof FlaskConical>> = {
   'git-fork': GitFork,
 }
 
-type HeroAffiliationsProps = Pick<
-  HeroSlotProps,
-  'education' | 'educationLogos' | 'research' | 'researchLogos'
->
+type HeroAffiliationsProps = Pick<HeroSectionProps, 'education' | 'educationLogos' | 'research' | 'researchLogos'>
 
 export function HeroAffiliations({
   education = [],
@@ -33,7 +23,7 @@ export function HeroAffiliations({
 
   if (research.length === 0 && education.length === 0) return null
 
-  const schools = new Map<string, NonNullable<HeroSlotProps['education']>>()
+  const schools = new Map<string, NonNullable<HeroSectionProps['education']>>()
   for (const item of education) {
     const degrees = schools.get(item.institution)
     if (degrees) {
@@ -75,15 +65,10 @@ export function HeroAffiliations({
                     {logo ? (
                       <img alt="" className="mt-0.5 size-4 shrink-0 object-contain" src={logo} />
                     ) : (
-                      <Icon
-                        aria-hidden="true"
-                        className="mt-0.5 size-4 shrink-0 text-[var(--success-color)]"
-                      />
+                      <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[var(--success-color)]" />
                     )}
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold leading-snug text-foreground">
-                        {item.lab}
-                      </span>
+                      <span className="block text-sm font-semibold leading-snug text-foreground">{item.lab}</span>
                       <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
                         {item.advisor ?? item.focus}
                       </span>
@@ -131,14 +116,10 @@ export function HeroAffiliations({
                       className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 py-1.5"
                       key={`${item.course}-${item.year}`}
                     >
-                      <p className="text-sm font-semibold leading-snug text-foreground">
-                        {item.course}
-                      </p>
+                      <p className="text-sm font-semibold leading-snug text-foreground">{item.course}</p>
                       <span className="text-xs whitespace-nowrap text-primary">{item.year}</span>
                       {item.detail && (
-                        <p className="col-span-2 text-xs leading-snug text-muted-foreground">
-                          {item.detail}
-                        </p>
+                        <p className="col-span-2 text-xs leading-snug text-muted-foreground">{item.detail}</p>
                       )}
                     </li>
                   ))}

@@ -76,11 +76,7 @@ const JourneySection: React.FC<JourneySectionProps> = ({ filterEducation = false
         </div>
 
         <div className="relative w-full">
-          {/* Vertical Timeline Line */}
-          <div
-            className="absolute left-[7px] top-[12px] bottom-[12px] w-px"
-            style={{ backgroundColor: tc.line }}
-          />
+          <div className="absolute left-[7px] top-[12px] bottom-[12px] w-px" style={{ backgroundColor: tc.line }} />
 
           <div className="flex flex-col gap-0">
             {phases.map((phase: JourneyPhase, index: number) => (
@@ -128,13 +124,9 @@ const JourneySection: React.FC<JourneySectionProps> = ({ filterEducation = false
                 </div>
               </div>
             ))}
-            {/* View all link */}
             <div className="relative flex items-start gap-3 md:gap-4 py-3">
               <div className="flex-shrink-0 mt-[6px]">
-                <div
-                  className="h-3.5 w-3.5 rounded-full border-2 border-dashed"
-                  style={{ borderColor: tc.border }}
-                />
+                <div className="h-3.5 w-3.5 rounded-full border-2 border-dashed" style={{ borderColor: tc.border }} />
               </div>
               <a className="no-underline hover:no-underline group" href="/experience">
                 <div

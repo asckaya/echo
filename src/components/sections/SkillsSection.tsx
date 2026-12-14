@@ -23,8 +23,7 @@ const SkillsSection: React.FC = () => {
 
   const getName = (s: SkillItem) => (typeof s === 'string' ? s : s.name)
   const getIcon = (s: SkillItem) => (typeof s === 'object' ? s.icon : undefined)
-  const getCategory = (s: SkillItem) =>
-    typeof s === 'object' ? (s.category ?? 'Others') : 'Others'
+  const getCategory = (s: SkillItem) => (typeof s === 'object' ? (s.category ?? 'Others') : 'Others')
 
   const groups = skills.reduce<Record<string, SkillItem[] | undefined>>((acc, s) => {
     const cat = getCategory(s)
@@ -41,10 +40,7 @@ const SkillsSection: React.FC = () => {
             <div key={category}>
               <div className="flex items-center gap-3 mb-3">
                 <div className="bg-cyan-400 rounded-full flex-shrink-0 h-0.5 w-3" />
-                <h4
-                  className="text-xs font-mono font-semibold uppercase tracking-wider"
-                  style={{ color: tc.tagColor }}
-                >
+                <h4 className="text-xs font-mono font-semibold uppercase tracking-wider" style={{ color: tc.tagColor }}>
                   {category}
                 </h4>
                 <div className="flex-1 h-px opacity-10" style={{ backgroundColor: tc.line }} />
@@ -59,13 +55,7 @@ const SkillsSection: React.FC = () => {
                     {(() => {
                       const iconName = getIcon(skill)
                       if (!iconName) return null
-                      return (
-                        <DynamicIcon
-                          className="h-3 w-3"
-                          name={iconName}
-                          style={{ color: tc.icon }}
-                        />
-                      )
+                      return <DynamicIcon className="h-3 w-3" name={iconName} style={{ color: tc.icon }} />
                     })()}
                     <span>{getName(skill)}</span>
                   </div>

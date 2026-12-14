@@ -8,9 +8,6 @@
 
 @variant dark (&:where(.dark, .dark *));
 
-/* -------------------------------------------------------------------------- */
-/* 1. THEME DEFINITIONS                                                       */
-/* -------------------------------------------------------------------------- */
 @theme {
   --font-sans: 'Maple Mono CN', 'Maple Mono', monospace;
   --font-mono: 'Maple Mono CN', 'Maple Mono', monospace;
@@ -35,6 +32,24 @@
   --color-popover-foreground: var(--text-color);
   --color-card: var(--card-bg);
   --color-card-foreground: var(--text-color);
+
+  /* Terminal palette tokens (mirrors the active theme's terminal colours) */
+  --color-t-bg: var(--t-bg);
+  --color-t-border: var(--t-border);
+  --color-t-command: var(--t-command);
+  --color-t-error: var(--t-error);
+  --color-t-header: var(--t-header);
+  --color-t-highlight: var(--t-highlight);
+  --color-t-info: var(--t-info);
+  --color-t-muted: var(--t-muted);
+  --color-t-param: var(--t-param);
+  --color-t-prompt: var(--t-prompt);
+  --color-t-secondary: var(--t-secondary);
+  --color-t-success: var(--t-success);
+  --color-t-tab-bar: var(--t-tab-bar);
+  --color-t-text: var(--t-text);
+  --color-t-touch-bar: var(--t-touch-bar);
+  --color-t-warning: var(--t-warning);
 
   /* Radius tokens */
   --radius-lg: var(--radius);
@@ -117,6 +132,41 @@
     --radius: 0.5rem;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
+    --t-bg: #eff1f5;
+    --t-border: #bcc0cc;
+    --t-command: #04a5e5;
+    --t-error: #d20f39;
+    --t-header: #e6e9ef;
+    --t-highlight: #df8e1d;
+    --t-info: #209fb5;
+    --t-muted: #8c8fa1;
+    --t-param: #8839ef;
+    --t-prompt: #40a02b;
+    --t-secondary: #5c5f77;
+    --t-success: #40a02b;
+    --t-tab-bar: #e6e9ef;
+    --t-text: #4c4f69;
+    --t-touch-bar: #dce0e8;
+    --t-warning: #fe640b;
+  }
+
+  .dark {
+    --t-bg: #1e1e2e;
+    --t-border: #45475a;
+    --t-command: #89dceb;
+    --t-error: #f38ba8;
+    --t-header: #181825;
+    --t-highlight: #f9e2af;
+    --t-info: #74c7ec;
+    --t-muted: #7f849c;
+    --t-param: #cba6f7;
+    --t-prompt: #a6e3a1;
+    --t-secondary: #bac2de;
+    --t-success: #a6e3a1;
+    --t-tab-bar: #181825;
+    --t-text: #cdd6f4;
+    --t-touch-bar: #11111b;
+    --t-warning: #fab387;
   }
 
   html,
@@ -180,19 +230,6 @@
     .light.crt-active:has(.profile-home) body::before {
       opacity: 0.34;
     }
-  }
-
-  .crt-active .font-mono,
-  .crt-active .terminal-shell,
-  .crt-active h1,
-  .crt-active h2,
-  .crt-active h3,
-  .crt-active p,
-  .crt-active span,
-  .crt-active a {
-    text-shadow:
-      0 0 1px currentColor,
-      0 0 3px rgba(var(--accent-color), 0.3);
   }
 
   /* Subtly distort the shell panel to mimic tube glass */
@@ -270,9 +307,6 @@
   }
 }
 
-/* -------------------------------------------------------------------------- */
-/* 3. COMMON COMPONENTS                                                       */
-/* -------------------------------------------------------------------------- */
 @layer components {
   /* Project MDX Content Styling */
   .project-mdx-content h2,

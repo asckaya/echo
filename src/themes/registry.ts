@@ -1,28 +1,10 @@
-import { ayuDarkTheme, ayuMirageTheme } from './ayu'
-import {
-  catppuccinoFrappeTheme,
-  catppuccinoMacchiatoTheme,
-  catppuccinoMochaTheme,
-} from './catppuccin'
-import { draculaTheme } from './dracula'
-import { everforestTheme } from './everforest'
-import { githubTheme } from './github'
-import { nordTheme } from './nord'
-import { obsidianTheme } from './obsidian'
-import { oneDarkTheme } from './onedark'
+import type { ThemeDefinition } from './engine'
 
-export const themes = {
-  'ayu-dark': ayuDarkTheme,
-  'ayu-mirage': ayuMirageTheme,
-  'catppuccin-frappe': catppuccinoFrappeTheme,
-  'catppuccin-macchiato': catppuccinoMacchiatoTheme,
-  'catppuccin-mocha': catppuccinoMochaTheme,
-  dracula: draculaTheme,
-  everforest: everforestTheme,
-  github: githubTheme,
-  nord: nordTheme,
-  obsidian: obsidianTheme,
-  'one-dark': oneDarkTheme,
-}
+import { buildTheme } from './engine'
+import { palettes } from './palettes'
 
-export type ThemeKey = keyof typeof themes
+export const themes = Object.fromEntries(
+  Object.entries(palettes).map(([key, spec]) => [key, buildTheme(spec)]),
+) as Record<keyof typeof palettes, ThemeDefinition>
+
+export type ThemeKey = keyof typeof palettes

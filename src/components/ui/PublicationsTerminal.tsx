@@ -1,4 +1,3 @@
-import { useVirtualizer } from '@tanstack/react-virtual'
 import {
   Atom,
   BarChart3,
@@ -13,27 +12,28 @@ import {
   Trophy,
   Video,
 } from 'lucide-react'
-import React, { useCallback, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useDeferredValue, useMemo, useRef, useState } from 'react'
 
 import { MotionBox, MotionHover } from '@/components/animations/MotionList'
 import { TerminalEntrance } from '@/components/animations/TerminalEntrance'
 import { Badge } from '@/components/ui/badge'
+import { Clock } from '@/components/ui/Clock'
 import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
+import { FilterSelect, StatTile, TerminalTitle, TouchBarSummary } from '@/components/ui/TerminalParts'
 import { TerminalShell } from '@/components/ui/TerminalShell'
-import { SyntaxText, TerminalInput } from '@/components/ui/TerminalSyntax'
-import { useThemeConfig } from '@/config/theme'
+import { TerminalInput } from '@/components/ui/TerminalSyntax'
+import { VirtualList } from '@/components/ui/VirtualList'
 import { getPublicationStats } from '@/data'
 import { useColorMode } from '@/hooks/useColorMode'
 import { useLocalizedData } from '@/hooks/useLocalizedData'
 import { useT } from '@/hooks/useT'
-import { useTerminalTime } from '@/hooks/useTerminalTime'
 import { cn } from '@/lib/utils'
+import { useActiveTheme } from '@/themes'
 import { withBase } from '@/utils/asset'
-import { highlightData } from '@/utils/highlightData'
+import { highlightData, HLC } from '@/utils/highlightData'
 import { formatPublicationVenue } from '@/utils/publication'
 
-/* ── Emoji → Icon mapping ─────────────────────────────────────── */
 const emojiIconMap: Record<string, React.ElementType | undefined> = {
   '⚽': Trophy,
   '🌀': Atom,
@@ -47,25 +47,30 @@ const emojiIconMap: Record<string, React.ElementType | undefined> = {
   '🦾': Hand,
 }
 
+const LINK_BADGES = [
+  { className: 'bg-blue-500/20 text-blue-400', key: 'paper', label: 'PDF' },
+  { className: 'bg-green-500/20 text-green-400', key: 'code', label: 'CODE' },
+  { className: 'bg-purple-500/20 text-purple-400', key: 'projectPage', label: 'PROJ' },
+] as const
+
 const PublicationsTerminal: React.FC = () => {
   const { colorMode } = useColorMode()
   const isDark = colorMode === 'dark'
   const { publications, siteOwner } = useLocalizedData()
   const { t } = useT()
   const [searchQuery, setSearchQuery] = useState('')
+  const deferredQuery = useDeferredValue(searchQuery)
   const [selectedYear, setSelectedYear] = useState<string>('all')
   const [selectedVenue, setSelectedVenue] = useState<string>('all')
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({})
   const [showStats, setShowStats] = useState(false)
-  const formattedTime = useTerminalTime()
   const [currentCommand, setCurrentCommand] = useState('')
   const [imagePreview, setImagePreview] = useState<null | { alt: string; src: string }>(null)
   const [isImageOpen, setIsImageOpen] = useState(false)
 
-  // Terminal theme colors
-  const { publicationVenueColors, terminalPalette } = useThemeConfig()
-  const tc = terminalPalette.colors(isDark)
-  const hlc = { kw: tc.command, num: tc.highlight, str: tc.success }
+  const theme = useActiveTheme()
+  const publicationVenueColors = theme.publicationVenueColors
+  const tc = theme.terminal.colors(isDark)
 
   const parentRef = useRef<HTMLDivElement>(null)
 
@@ -84,8 +89,8 @@ const PublicationsTerminal: React.FC = () => {
 
   const filteredPublications = useMemo(() => {
     let filtered = [...publications]
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase()
+    if (deferredQuery) {
+      const query = deferredQuery.toLowerCase()
       filtered = filtered.filter(
         (pub) =>
           pub.title.toLowerCase().includes(query) ||
@@ -107,17 +112,9 @@ const PublicationsTerminal: React.FC = () => {
       return 0
     })
     return filtered
-  }, [publications, searchQuery, selectedYear, selectedVenue])
+  }, [publications, deferredQuery, selectedYear, selectedVenue])
 
   const estimateSize = useCallback(() => 220, [])
-
-  const virtualizer = useVirtualizer({
-    count: filteredPublications.length,
-    estimateSize,
-    getScrollElement: () => parentRef.current,
-    overscan: 5,
-    useFlushSync: false,
-  })
 
   const availableYears = useMemo(() => {
     const years = [...new Set(publications.map((p) => p.year))].sort((a, b) => b - a)
@@ -145,9 +142,7 @@ const PublicationsTerminal: React.FC = () => {
         else if (parts[1] === 'venue' && parts[2]) setSelectedVenue(parts[2])
         break
       case 'help':
-        alert(
-          'Commands: search <query>, filter year <year>, filter venue <type>, stats, clear, help',
-        )
+        alert('Commands: search <query>, filter year <year>, filter venue <type>, stats, clear, help')
         break
       case 'search':
         setSearchQuery(parts.slice(1).join(' '))
@@ -171,76 +166,38 @@ const PublicationsTerminal: React.FC = () => {
         <TerminalEntrance path="publications">
           <TerminalShell
             bodyClassName="p-0"
-            headerRight={formattedTime}
+            headerRight={<Clock />}
             rainbowHeight="3px"
             rainbowOpacity={0.6}
-            title={
-              <div className="flex items-center gap-1">
-                <SyntaxText type="keyword">const </SyntaxText>
-                <SyntaxText className="font-bold" type="variable">
-                  papers
-                </SyntaxText>
-                <SyntaxText type="punctuation"> = </SyntaxText>
-                <SyntaxText type="keyword">new </SyntaxText>
-                <SyntaxText className="font-bold" type="function">
-                  Explorer
-                </SyntaxText>
-                <SyntaxText type="punctuation">(</SyntaxText>
-                <SyntaxText type="string">'publications'</SyntaxText>
-                <SyntaxText type="punctuation">)</SyntaxText>
-              </div>
-            }
+            title={<TerminalTitle arg="publications" fn="Explorer" name="papers" />}
             titleAlign="left"
             touchBar={
               <>
-                <div style={{ color: tc.secondary }}>
-                  <span className="font-bold" style={{ color: tc.prompt }}>
-                    {siteOwner.terminalUsername}
-                  </span>
-                  <span className="mx-1" style={{ color: tc.border }}>
-                    ·
-                  </span>
-                  <span style={{ color: tc.highlight }}>{stats.total.toString()}</span>
+                <TouchBarSummary className="text-t-secondary!" username={siteOwner.terminalUsername}>
+                  <span className="text-t-highlight!">{stats.total.toString()}</span>
                   <span> papers, </span>
-                  <span style={{ color: tc.success }}>
-                    {stats.firstAuthor.toString()} first-authored
-                  </span>
+                  <span className="text-t-success!">{stats.firstAuthor.toString()} first-authored</span>
                   <span> across </span>
-                  <span style={{ color: tc.command }}>
-                    {Object.keys(stats.byVenue).length.toString()} venue types
-                  </span>
-                  <span className="mx-1" style={{ color: tc.border }}>
-                    ·
-                  </span>
-                  <span style={{ color: tc.param }}>{stats.withCode.toString()} open-source</span>
-                </div>
-                <div className="flex-shrink-0" style={{ color: tc.command }}>
-                  ~/publications
-                </div>
+                  <span className="text-t-command!">{Object.keys(stats.byVenue).length.toString()} venue types</span>
+                  <span className="mx-1 text-t-border!">·</span>
+                  <span className="text-t-param!">{stats.withCode.toString()} open-source</span>
+                </TouchBarSummary>
+                <div className="flex-shrink-0 text-t-command!">~/publications</div>
               </>
             }
           >
-            {/* Control Panel: Styled like terminal input */}
-            <div
-              className="px-4 py-3 border-b"
-              style={{ backgroundColor: tc.bg, borderColor: tc.border }}
-            >
+            <div className="px-4 py-3 border-b bg-t-bg! border-t-border!">
               <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
-                {/* Search Bar */}
                 <div
                   className={cn(
                     'flex items-center flex-1 px-3 py-1.5 rounded-md border transition-all duration-200 focus-within:ring-1',
                     isDark ? 'bg-black/20' : 'bg-black/5',
+                    'border-border',
                   )}
-                  style={{ borderColor: tc.border }}
                 >
-                  <ChevronRight className="text-[10px] mr-2" style={{ color: tc.prompt }} />
-                  <span className="text-xs font-bold mr-2" style={{ color: tc.command }}>
-                    grep
-                  </span>
-                  <span className="hidden sm:inline text-xs mr-2" style={{ color: tc.secondary }}>
-                    -i
-                  </span>
+                  <ChevronRight className="text-[10px] mr-2 text-t-prompt!" />
+                  <span className="text-xs font-bold mr-2 text-t-command!">grep</span>
+                  <span className="hidden sm:inline text-xs mr-2 text-t-secondary!">-i</span>
                   <input
                     className="flex-1 bg-transparent border-none outline-none focus:ring-0 p-0 text-xs font-mono placeholder:opacity-50"
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -251,60 +208,38 @@ const PublicationsTerminal: React.FC = () => {
                   />
                 </div>
 
-                {/* Filter Controls Group */}
                 <div className="flex flex-wrap gap-2 justify-between md:justify-end">
-                  {/* Year Select */}
-                  <div className="flex-1 md:flex-initial min-w-[100px] relative">
-                    <select
-                      className="w-full h-[34px] px-2.5 pr-6 text-[11px] font-mono rounded-md border outline-none cursor-pointer appearance-none"
-                      onChange={(e) => setSelectedYear(e.target.value)}
-                      style={{
-                        backgroundColor: isDark ? 'rgba(0,0,0,0.2)' : 'white',
-                        backgroundImage: `url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${encodeURIComponent(tc.param)}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>')`,
-                        backgroundPosition: 'right 8px center',
-                        backgroundRepeat: 'no-repeat',
-                        backgroundSize: '12px',
-                        borderColor: tc.border,
-                        color: tc.param,
-                      }}
-                      value={selectedYear}
-                    >
-                      <option value="all">--year=ALL</option>
-                      {availableYears.map((year) => (
-                        <option key={year} value={year.toString()}>
-                          --year={year}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <FilterSelect
+                    backgroundColor={isDark ? 'rgba(0,0,0,0.2)' : 'white'}
+                    borderColor={tc.border}
+                    onValueChange={setSelectedYear}
+                    options={[
+                      { label: '--year=ALL', value: 'all' },
+                      ...availableYears.map((year) => ({ label: `--year=${year.toString()}`, value: year.toString() })),
+                    ]}
+                    paramColor={tc.param}
+                    value={selectedYear}
+                    wrapperClassName="flex-1 md:flex-initial min-w-[100px] relative"
+                  />
 
-                  {/* Venue Select */}
-                  <div className="flex-[1.2] md:flex-initial min-w-[110px] relative">
-                    <select
-                      className="w-full h-[34px] px-2.5 pr-6 text-[11px] font-mono rounded-md border outline-none cursor-pointer appearance-none"
-                      onChange={(e) => setSelectedVenue(e.target.value)}
-                      style={{
-                        backgroundColor: isDark ? 'rgba(0,0,0,0.2)' : 'white',
-                        backgroundImage: `url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${encodeURIComponent(tc.param)}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>')`,
-                        backgroundPosition: 'right 8px center',
-                        backgroundRepeat: 'no-repeat',
-                        backgroundSize: '12px',
-                        borderColor: tc.border,
-                        color: tc.param,
-                      }}
-                      value={selectedVenue}
-                    >
-                      <option value="all">--type=ALL</option>
-                      <option value="conference">--type=CONF</option>
-                      <option value="workshop">--type=WORKSHOP</option>
-                      <option value="demo">--type=DEMO</option>
-                      <option value="journal">--type=JOURNAL</option>
-                      <option value="preprint">--type=PREPRINT</option>
-                      <option value="under-review">{t('publications.underReview')}</option>
-                    </select>
-                  </div>
+                  <FilterSelect
+                    backgroundColor={isDark ? 'rgba(0,0,0,0.2)' : 'white'}
+                    borderColor={tc.border}
+                    onValueChange={setSelectedVenue}
+                    options={[
+                      { label: '--type=ALL', value: 'all' },
+                      { label: '--type=CONF', value: 'conference' },
+                      { label: '--type=WORKSHOP', value: 'workshop' },
+                      { label: '--type=DEMO', value: 'demo' },
+                      { label: '--type=JOURNAL', value: 'journal' },
+                      { label: '--type=PREPRINT', value: 'preprint' },
+                      { label: t('publications.underReview'), value: 'under-review' },
+                    ]}
+                    paramColor={tc.param}
+                    value={selectedVenue}
+                    wrapperClassName="flex-[1.2] md:flex-initial min-w-[110px] relative"
+                  />
 
-                  {/* Stats Toggle Button */}
                   <button
                     className={cn(
                       'flex items-center justify-center flex-1 md:flex-initial h-[34px] px-3 rounded-md border text-xs font-bold font-mono transition-all duration-200 cursor-pointer',
@@ -329,375 +264,222 @@ const PublicationsTerminal: React.FC = () => {
               <CollapsibleContent>
                 <MotionBox delay={0.1}>
                   <div
-                    className="px-4 py-3 border-b flex flex-wrap gap-6"
-                    style={{
-                      backgroundColor: isDark ? 'rgba(0,0,0,0.2)' : 'rgba(0,0,0,0.03)',
-                      borderColor: tc.border,
-                    }}
+                    className="px-4 py-3 border-b flex flex-wrap gap-6 border-t-border!"
+                    style={{ backgroundColor: isDark ? 'rgba(0,0,0,0.2)' : 'rgba(0,0,0,0.03)' }}
                   >
-                    <div>
-                      <div
-                        className="text-[10px] uppercase tracking-wider"
-                        style={{ color: tc.info }}
-                      >
-                        Total
-                      </div>
-                      <div className="text-xl font-bold" style={{ color: tc.highlight }}>
-                        {stats.total.toString()}
-                      </div>
-                    </div>
-                    <div>
-                      <div
-                        className="text-[10px] uppercase tracking-wider"
-                        style={{ color: tc.info }}
-                      >
-                        First Author
-                      </div>
-                      <div className="text-xl font-bold" style={{ color: tc.success }}>
-                        {stats.firstAuthor.toString()}
-                      </div>
-                    </div>
-                    <div>
-                      <div
-                        className="text-[10px] uppercase tracking-wider"
-                        style={{ color: tc.info }}
-                      >
-                        With Code
-                      </div>
-                      <div className="text-xl font-bold" style={{ color: tc.command }}>
-                        {stats.withCode.toString()}
-                      </div>
-                    </div>
-                    <div>
-                      <div
-                        className="text-[10px] uppercase tracking-wider"
-                        style={{ color: tc.info }}
-                      >
-                        Conferences
-                      </div>
-                      <div className="text-xl font-bold" style={{ color: tc.param }}>
-                        {(stats.byVenue.conference || 0).toString()}
-                      </div>
-                    </div>
-                    <div>
-                      <div
-                        className="text-[10px] uppercase tracking-wider"
-                        style={{ color: tc.info }}
-                      >
-                        Workshops
-                      </div>
-                      <div className="text-xl font-bold" style={{ color: tc.warning }}>
-                        {(stats.byVenue.workshop || 0).toString()}
-                      </div>
-                    </div>
+                    <StatTile className="text-t-highlight!" label="Total" value={stats.total} />
+                    <StatTile className="text-t-success!" label="First Author" value={stats.firstAuthor} />
+                    <StatTile className="text-t-command!" label="With Code" value={stats.withCode} />
+                    <StatTile className="text-t-param!" label="Conferences" value={stats.byVenue.conference ?? 0} />
+                    <StatTile className="text-t-warning!" label="Workshops" value={stats.byVenue.workshop ?? 0} />
                   </div>
                 </MotionBox>
               </CollapsibleContent>
             </Collapsible>
 
-            {/* List */}
-            <div
-              className="overflow-y-auto max-h-[70vh] scrollbar-thin scrollbar-thumb-gray-500/50"
-              ref={parentRef}
-              style={{ backgroundColor: tc.bg, color: tc.text }}
-            >
-              <div
-                className="flex px-4 py-2 text-[10px] font-bold border-b sticky top-0 z-20"
-                style={{ backgroundColor: tc.bg, borderColor: tc.border, color: tc.info }}
-              >
-                <div className="hidden md:block w-[320px] mr-6">PREVIEW</div>
-                <div className="flex-1">PUBLICATION</div>
-                <div className="hidden md:block w-[150px]">RESOURCES</div>
-                <div className="w-[50px] text-center">MORE</div>
-              </div>
-
-              <div
-                style={{
-                  height: `${virtualizer.getTotalSize().toString()}px`,
-                  position: 'relative',
-                  width: '100%',
-                }}
-              >
-                {virtualizer.getVirtualItems().map((virtualItem) => {
-                  const pub = filteredPublications[virtualItem.index]
-                  const vc = venueColors[pub.venueType]
-                  return (
-                    <div
-                      data-index={virtualItem.index}
-                      key={virtualItem.key}
-                      ref={virtualizer.measureElement}
-                      style={{
-                        left: 0,
-                        position: 'absolute',
-                        top: 0,
-                        transform: `translateY(${virtualItem.start.toString()}px)`,
-                        width: '100%',
-                      }}
-                    >
-                      <MotionBox>
+            <VirtualList
+              className="overflow-y-auto max-h-[70vh] scrollbar-thin scrollbar-thumb-gray-500/50 bg-t-bg! text-t-text!"
+              estimateSize={estimateSize}
+              getKey={(pub) => pub.id}
+              header={
+                <div className="flex px-4 py-2 text-[10px] font-bold border-b sticky top-0 z-20 bg-t-bg! border-t-border! text-t-info!">
+                  <div className="hidden md:block w-[320px] mr-6">PREVIEW</div>
+                  <div className="flex-1">PUBLICATION</div>
+                  <div className="hidden md:block w-[150px]">RESOURCES</div>
+                  <div className="w-[50px] text-center">MORE</div>
+                </div>
+              }
+              items={filteredPublications}
+              renderRow={(pub, _index, attrs) => {
+                const vc = venueColors[pub.venueType]
+                return (
+                  <div {...attrs}>
+                    <MotionBox>
+                      <div className="border-b border-dotted transition-colors duration-150 hover:bg-white/[0.03] dark:hover:bg-white/[0.02] border-t-border!">
                         <div
-                          className="border-b border-dotted transition-colors duration-150 hover:bg-white/[0.03] dark:hover:bg-white/[0.02]"
-                          style={{ borderColor: tc.border }}
+                          className="flex flex-wrap items-center gap-3 px-4 py-4 cursor-pointer md:min-h-[200px] md:flex-nowrap md:gap-4 md:py-6"
+                          onClick={() => toggleExpanded(pub.id)}
                         >
-                          <div
-                            className="flex flex-wrap items-center gap-3 px-4 py-4 cursor-pointer md:min-h-[200px] md:flex-nowrap md:gap-4 md:py-6"
-                            onClick={() => toggleExpanded(pub.id)}
-                          >
-                            <div className="flex-1 min-w-0 pr-2">
-                              <div className="flex items-start gap-1 mb-1.5">
-                                {(() => {
-                                  const Icon = pub.emoji ? emojiIconMap[pub.emoji] : null
-                                  if (!Icon) return null
-                                  return (
-                                    <Icon
-                                      className="flex-shrink-0 mt-1 mr-1"
-                                      style={{ color: vc.fg }}
-                                    />
-                                  )
-                                })()}
-                                <h3
-                                  className="text-sm md:text-base font-semibold leading-relaxed"
-                                  style={{ color: tc.text }}
-                                >
-                                  {highlightData(pub.title, hlc)}
-                                </h3>
-                              </div>
-                              <div className="flex items-center flex-wrap gap-2 mb-2">
-                                <span
-                                  className="px-1.5 py-0 text-[10px] font-mono border rounded-sm whitespace-normal text-left"
+                          <div className="flex-1 min-w-0 pr-2">
+                            <div className="flex items-start gap-1 mb-1.5">
+                              {(() => {
+                                const Icon = pub.emoji ? emojiIconMap[pub.emoji] : null
+                                if (!Icon) return null
+                                return <Icon className="flex-shrink-0 mt-1 mr-1" style={{ color: vc.fg }} />
+                              })()}
+                              <h3 className="text-sm md:text-base font-semibold leading-relaxed text-t-text!">
+                                {highlightData(pub.title, HLC)}
+                              </h3>
+                            </div>
+                            <div className="flex items-center flex-wrap gap-2 mb-2">
+                              <span
+                                className="px-1.5 py-0 text-[10px] font-mono border rounded-sm whitespace-normal text-left"
+                                style={{
+                                  backgroundColor: `${vc.bg}20`,
+                                  borderColor: vc.fg,
+                                  color: vc.fg,
+                                }}
+                              >
+                                {pub.status === 'under-review'
+                                  ? t('publications.underReview')
+                                  : formatPublicationVenue(pub)}
+                              </span>
+                              {pub.status !== 'under-review' && (
+                                <Badge
+                                  className="text-[10px] border-none"
                                   style={{
-                                    backgroundColor: `${vc.bg}20`,
-                                    borderColor: vc.fg,
+                                    backgroundColor: `${vc.fg}20`,
                                     color: vc.fg,
                                   }}
                                 >
-                                  {pub.status === 'under-review'
-                                    ? t('publications.underReview')
-                                    : formatPublicationVenue(pub)}
-                                </span>
-                                {pub.status !== 'under-review' && (
-                                  <Badge
-                                    className="text-[10px] border-none"
-                                    style={{
-                                      backgroundColor: `${vc.fg}20`,
-                                      color: vc.fg,
-                                    }}
-                                  >
-                                    {vc.label}
-                                  </Badge>
-                                )}
-                                {pub.specialBadges?.map((badge) => (
-                                  <Badge
-                                    className="text-[10px] border-none"
-                                    key={badge}
-                                    style={{
-                                      backgroundColor:
-                                        badge === 'Best Paper'
-                                          ? 'rgba(239, 68, 68, 0.2)'
-                                          : 'rgba(107, 114, 128, 0.2)',
-                                      color: badge === 'Best Paper' ? '#ef4444' : tc.secondary,
-                                    }}
-                                  >
-                                    {badge}
-                                  </Badge>
-                                ))}
-                              </div>
-                              <div
-                                className="text-xs leading-relaxed"
-                                style={{ color: tc.secondary }}
-                              >
-                                {pub.authors.map((author, i) => {
-                                  const cleanAuthor = author.replace('*', '')
-                                  const hasAsterisk = author.includes('*')
-                                  const isOwner = (
-                                    siteOwner.name.authorVariants as readonly string[]
-                                  ).includes(cleanAuthor)
-                                  return (
-                                    <span key={i}>
-                                      {isOwner ? (
-                                        <span className="font-bold" style={{ color: tc.success }}>
-                                          {cleanAuthor}
-                                          {hasAsterisk && (
-                                            <span
-                                              className="relative -top-0.5"
-                                              style={{ color: tc.warning }}
-                                            >
-                                              *
-                                            </span>
-                                          )}
-                                          {pub.isFirstAuthor && i === 0 && !hasAsterisk && ' (1st)'}
-                                          {pub.isCorrespondingAuthor && ' (†)'}
-                                        </span>
-                                      ) : (
-                                        <span>
-                                          {cleanAuthor}
-                                          {hasAsterisk && (
-                                            <span
-                                              className="relative -top-0.5"
-                                              style={{ color: tc.warning }}
-                                            >
-                                              *
-                                            </span>
-                                          )}
-                                        </span>
-                                      )}
-                                      {i < pub.authors.length - 1 ? ', ' : ''}
-                                    </span>
-                                  )
-                                })}
-                                {pub.coFirstAuthors && pub.coFirstAuthors.length > 0 && (
-                                  <span className="ml-2 text-[10px]" style={{ color: tc.info }}>
-                                    (* co-first)
-                                  </span>
-                                )}
-                              </div>
-                              {pub.links.arxiv && (
-                                <a
-                                  className="mt-2 inline-flex text-xs font-semibold underline-offset-4 hover:underline"
-                                  href={pub.links.arxiv}
-                                  onClick={(e) => e.stopPropagation()}
-                                  rel="noreferrer"
-                                  style={{ color: tc.command }}
-                                  target="_blank"
+                                  {vc.label}
+                                </Badge>
+                              )}
+                              {pub.specialBadges?.map((badge) => (
+                                <Badge
+                                  className="text-[10px] border-none"
+                                  key={badge}
+                                  style={{
+                                    backgroundColor:
+                                      badge === 'Best Paper' ? 'rgba(239, 68, 68, 0.2)' : 'rgba(107, 114, 128, 0.2)',
+                                    color: badge === 'Best Paper' ? '#ef4444' : tc.secondary,
+                                  }}
                                 >
-                                  {t('about.arXiv')} ↗
-                                </a>
+                                  {badge}
+                                </Badge>
+                              ))}
+                            </div>
+                            <div className="text-xs leading-relaxed text-t-secondary!">
+                              {pub.authors.map((author, i) => {
+                                const cleanAuthor = author.replace('*', '')
+                                const hasAsterisk = author.includes('*')
+                                const isOwner = (siteOwner.name.authorVariants as readonly string[]).includes(
+                                  cleanAuthor,
+                                )
+                                return (
+                                  <span key={i}>
+                                    {isOwner ? (
+                                      <span className="font-bold text-t-success!">
+                                        {cleanAuthor}
+                                        {hasAsterisk && <span className="relative -top-0.5 text-t-warning!">*</span>}
+                                        {pub.isFirstAuthor && i === 0 && !hasAsterisk && ' (1st)'}
+                                        {pub.isCorrespondingAuthor && ' (†)'}
+                                      </span>
+                                    ) : (
+                                      <span>
+                                        {cleanAuthor}
+                                        {hasAsterisk && <span className="relative -top-0.5 text-t-warning!">*</span>}
+                                      </span>
+                                    )}
+                                    {i < pub.authors.length - 1 ? ', ' : ''}
+                                  </span>
+                                )
+                              })}
+                              {pub.coFirstAuthors && pub.coFirstAuthors.length > 0 && (
+                                <span className="ml-2 text-[10px] text-t-info!">(* co-first)</span>
                               )}
                             </div>
-
-                            <div className="hidden md:block w-[150px]">
-                              <div className="flex flex-wrap gap-1">
-                                {pub.links.paper && (
-                                  <MotionHover>
-                                    <a
-                                      className="no-underline"
-                                      href={pub.links.paper}
-                                      onClick={(e) => e.stopPropagation()}
-                                      target="_blank"
-                                    >
-                                      <Badge className="bg-blue-500/20 text-blue-400 border-none text-[10px]">
-                                        PDF
-                                      </Badge>
-                                    </a>
-                                  </MotionHover>
-                                )}
-                                {pub.links.code && (
-                                  <MotionHover>
-                                    <a
-                                      className="no-underline"
-                                      href={pub.links.code}
-                                      onClick={(e) => e.stopPropagation()}
-                                      target="_blank"
-                                    >
-                                      <Badge className="bg-green-500/20 text-green-400 border-none text-[10px]">
-                                        CODE
-                                      </Badge>
-                                    </a>
-                                  </MotionHover>
-                                )}
-                                {pub.links.projectPage && (
-                                  <MotionHover>
-                                    <a
-                                      className="no-underline"
-                                      href={pub.links.projectPage}
-                                      onClick={(e) => e.stopPropagation()}
-                                      target="_blank"
-                                    >
-                                      <Badge className="bg-purple-500/20 text-purple-400 border-none text-[10px]">
-                                        PROJ
-                                      </Badge>
-                                    </a>
-                                  </MotionHover>
-                                )}
-                              </div>
-                            </div>
-                            <div
-                              className="w-[50px] text-center font-bold"
-                              style={{ color: expandedItems[pub.id] ? tc.info : tc.command }}
-                            >
-                              {expandedItems[pub.id] ? '-' : '+'}
-                            </div>
-                            {pub.featuredImage && (
-                              <button
-                                aria-label={`${t('home.expandFigure')} · ${pub.title}`}
-                                className="group flex w-full shrink-0 cursor-zoom-in items-center justify-center overflow-hidden rounded-md border md:order-first md:mr-4 md:w-[180px] lg:w-[320px]"
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  showImagePreview(pub.featuredImage, pub.title)
-                                }}
-                                style={{ backgroundColor: tc.bg, borderColor: tc.border }}
-                                type="button"
+                            {pub.links.arxiv && (
+                              <a
+                                className="mt-2 inline-flex text-xs font-semibold underline-offset-4 hover:underline"
+                                href={pub.links.arxiv}
+                                onClick={(e) => e.stopPropagation()}
+                                rel="noreferrer"
+                                style={{ color: tc.command }}
+                                target="_blank"
                               >
-                                <img
-                                  alt=""
-                                  className="aspect-video max-h-32 w-full object-contain p-1 motion-safe:transition-transform motion-safe:group-hover:scale-[1.02] md:max-h-[180px]"
-                                  loading="lazy"
-                                  src={withBase(pub.featuredImage)}
-                                />
-                              </button>
+                                {t('about.arXiv')} ↗
+                              </a>
                             )}
                           </div>
 
-                          <Collapsible open={expandedItems[pub.id]}>
-                            <CollapsibleContent>
-                              <div
-                                className={cn(
-                                  'mx-4 mb-4 px-4 py-4 md:px-6',
-                                  pub.featuredImage &&
-                                    'md:ml-[calc(180px+3rem)] lg:ml-[calc(320px+3rem)]',
-                                )}
-                              >
-                                {pub.abstract &&
-                                  (!pub.Content || pub.abstract !== pub.bodyText) && (
-                                    <div className="mb-4">
-                                      <div
-                                        className="text-[10px] font-bold uppercase tracking-widest mb-1"
-                                        style={{ color: tc.info }}
-                                      >
-                                        // Abstract
-                                      </div>
-                                      <p
-                                        className="text-xs leading-relaxed italic"
-                                        style={{ color: tc.secondary }}
-                                      >
-                                        {pub.abstract}
-                                      </p>
-                                    </div>
-                                  )}
-                                {pub.keywords && (
-                                  <div className="flex flex-wrap gap-2">
-                                    {pub.keywords.map((kw) => (
-                                      <span
-                                        className="text-[10px] font-mono"
-                                        key={kw}
-                                        style={{ color: tc.highlight }}
-                                      >
-                                        #{kw}
-                                      </span>
-                                    ))}
-                                  </div>
-                                )}
-                                {pub.Content && (
-                                  <div className="mt-4">
-                                    <pub.Content />
-                                  </div>
-                                )}
-                              </div>
-                            </CollapsibleContent>
-                          </Collapsible>
+                          <div className="hidden md:block w-[150px]">
+                            <div className="flex flex-wrap gap-1">
+                              {LINK_BADGES.map(({ className, key, label }) => {
+                                const href = pub.links[key]
+                                if (!href) return null
+                                return (
+                                  <MotionHover key={key}>
+                                    <a
+                                      className="no-underline"
+                                      href={href}
+                                      onClick={(e) => e.stopPropagation()}
+                                      target="_blank"
+                                    >
+                                      <Badge className={`${className} border-none text-[10px]`}>{label}</Badge>
+                                    </a>
+                                  </MotionHover>
+                                )
+                              })}
+                            </div>
+                          </div>
+                          <div
+                            className="w-[50px] text-center font-bold"
+                            style={{ color: expandedItems[pub.id] ? tc.info : tc.command }}
+                          >
+                            {expandedItems[pub.id] ? '-' : '+'}
+                          </div>
+                          {pub.featuredImage && (
+                            <button
+                              aria-label={`${t('home.expandFigure')} · ${pub.title}`}
+                              className="group flex w-full shrink-0 cursor-zoom-in items-center justify-center overflow-hidden rounded-md border md:order-first md:mr-4 md:w-[180px] lg:w-[320px]"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                showImagePreview(pub.featuredImage, pub.title)
+                              }}
+                              style={{ backgroundColor: tc.bg, borderColor: tc.border }}
+                              type="button"
+                            >
+                              <img
+                                alt=""
+                                className="aspect-video max-h-32 w-full object-contain p-1 motion-safe:transition-transform motion-safe:group-hover:scale-[1.02] md:max-h-[180px]"
+                                loading="lazy"
+                                src={withBase(pub.featuredImage)}
+                              />
+                            </button>
+                          )}
                         </div>
-                      </MotionBox>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
 
-            {/* Command line */}
-            <div
-              className="px-4 py-2 border-t"
-              style={{ backgroundColor: tc.header, borderColor: tc.border }}
-            >
+                        <Collapsible open={expandedItems[pub.id]}>
+                          <CollapsibleContent>
+                            <div
+                              className={cn(
+                                'mx-4 mb-4 px-4 py-4 md:px-6',
+                                pub.featuredImage && 'md:ml-[calc(180px+3rem)] lg:ml-[calc(320px+3rem)]',
+                              )}
+                            >
+                              {pub.abstract && (!pub.Content || pub.abstract !== pub.bodyText) && (
+                                <div className="mb-4">
+                                  <div className="text-[10px] font-bold uppercase tracking-widest mb-1 text-t-info!"></div>
+                                  <p className="text-xs leading-relaxed italic text-t-secondary!">{pub.abstract}</p>
+                                </div>
+                              )}
+                              {pub.keywords && (
+                                <div className="flex flex-wrap gap-2">
+                                  {pub.keywords.map((kw) => (
+                                    <span className="text-[10px] font-mono text-t-highlight!" key={kw}>
+                                      #{kw}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                              {pub.Content && (
+                                <div className="mt-4">
+                                  <pub.Content />
+                                </div>
+                              )}
+                            </div>
+                          </CollapsibleContent>
+                        </Collapsible>
+                      </div>
+                    </MotionBox>
+                  </div>
+                )
+              }}
+              scrollRef={parentRef}
+            />
+
+            <div className="px-4 py-2 border-t bg-t-header! border-t-border!">
               <TerminalInput
                 onChange={(e) => setCurrentCommand(e.target.value)}
                 onKeyDown={(e) => {
@@ -713,7 +495,6 @@ const PublicationsTerminal: React.FC = () => {
         </TerminalEntrance>
       </div>
 
-      {/* Image Preview Dialog */}
       <Dialog onOpenChange={setIsImageOpen} open={isImageOpen}>
         <DialogContent
           aria-describedby={undefined}

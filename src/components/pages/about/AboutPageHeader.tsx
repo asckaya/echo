@@ -28,10 +28,7 @@ export const AboutPageHeader: React.FC = () => {
       <div className="flex items-center gap-3 mt-3">
         <div className="bg-cyan-400 rounded-full h-0.5 w-8" />
         <h2 className="text-xl md:text-2xl font-bold">{t('nav.about')}</h2>
-        <Badge
-          className="font-mono text-[10px] px-2 bg-cyan-400/10 text-cyan-400 border-none"
-          variant="secondary"
-        >
+        <Badge className="font-mono text-[10px] px-2 bg-cyan-400/10 text-cyan-400 border-none" variant="secondary">
           {siteOwner.name.full}
         </Badge>
       </div>

@@ -1,8 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 
 import { TerminalShell } from '@/components/ui/TerminalShell'
-import { useThemeConfig } from '@/config/theme'
-import { useColorMode } from '@/hooks/useColorMode'
 import { useLocalizedData } from '@/hooks/useLocalizedData'
 
 const TYPING_SPEED = 65
@@ -13,11 +11,6 @@ const PAUSE_AFTER_DELETE = 450
 type TypePhase = 'deleting' | 'pausing' | 'typing' | 'waiting'
 
 export const TerminalTypewriter: React.FC = () => {
-  const { colorMode } = useColorMode()
-  const isDark = colorMode === 'dark'
-  const { terminalPalette } = useThemeConfig()
-  const tc = terminalPalette.colors(isDark)
-
   const { about, siteOwner } = useLocalizedData()
   const phrases = useMemo(() => siteOwner.rotatingSubtitles, [siteOwner.rotatingSubtitles])
   const username = siteOwner.terminalUsername
@@ -32,7 +25,6 @@ export const TerminalTypewriter: React.FC = () => {
   const [phraseIndex, setPhraseIndex] = useState(0)
   const [phase, setPhase] = useState<TypePhase>('typing')
 
-  // State machine
   useEffect(() => {
     if (!phrases.length) return
     const current = phrases[phraseIndex]
@@ -94,59 +86,40 @@ export const TerminalTypewriter: React.FC = () => {
       className="font-mono text-sm"
       title={`${username} — zsh`}
     >
-      {/* Login hint */}
-      <p className="text-xs mb-4" style={{ color: tc.muted }}>
-        Last login: {new Date().toDateString()} on ttys001
-      </p>
+      <p className="text-xs mb-4 text-t-muted!">Last login: {new Date().toDateString()} on ttys001</p>
 
-      {/* Static history */}
       {historyLines.map((line, i) => (
         <div className="mb-3" key={i}>
           <div className="flex flex-wrap gap-2 items-center">
-            <p className="flex-shrink-0" style={{ color: tc.prompt }}>
-              {line.prompt}
-            </p>
-            <p style={{ color: tc.command }}>{line.cmd}</p>
+            <p className="flex-shrink-0 text-t-prompt!">{line.prompt}</p>
+            <p className="text-t-command!">{line.cmd}</p>
           </div>
-          {line.output && (
-            <p className="mt-0.5" style={{ color: tc.text }}>
-              {line.output}
-            </p>
-          )}
+          {line.output && <p className="mt-0.5 text-t-text!">{line.output}</p>}
         </div>
       ))}
 
-      {/* cat profile.md */}
       <div className="mb-5">
         <div className="flex flex-wrap gap-2 items-center mb-2">
-          <p className="flex-shrink-0" style={{ color: tc.prompt }}>
-            {prompt}
-          </p>
-          <p style={{ color: tc.command }}>cat</p>
-          <p style={{ color: tc.param }}>profile.md</p>
+          <p className="flex-shrink-0 text-t-prompt!">{prompt}</p>
+          <p className="text-t-command!">cat</p>
+          <p className="text-t-param!">profile.md</p>
         </div>
 
         <div className="text-xs pl-1">
-          {/* Comment header — staggered */}
-          <p className="font-semibold mb-0.5" style={{ ...fadeInStyle(0.05), color: tc.highlight }}>
+          <p className="font-semibold mb-0.5 text-t-highlight!" style={{ ...fadeInStyle(0.05) }}>
             {'# ── '}
             {siteOwner.name.full}
             {' · M.S. Student @ NUAA ──────────────'}
           </p>
           {about.researchTitle && (
-            <p className="mb-3" style={{ ...fadeInStyle(0.18), color: tc.secondary }}>
+            <p className="mb-3 text-t-secondary!" style={{ ...fadeInStyle(0.18) }}>
               {`# ${about.researchTitle}`}
             </p>
           )}
 
-          {/* Bio paragraphs — each fades in with increasing delay */}
           <div className="flex flex-col gap-2">
             {paragraphs.map((para, i) => (
-              <p
-                className="leading-relaxed"
-                key={i}
-                style={{ ...fadeInStyle(0.35 + i * 0.22), color: tc.text }}
-              >
+              <p className="leading-relaxed text-t-text!" key={i} style={{ ...fadeInStyle(0.35 + i * 0.22) }}>
                 {para}
               </p>
             ))}
@@ -154,27 +127,18 @@ export const TerminalTypewriter: React.FC = () => {
         </div>
       </div>
 
-      {/* Live typewriter line */}
       <div>
         <div className="flex flex-wrap gap-2 items-center">
-          <p className="flex-shrink-0" style={{ color: tc.prompt }}>
-            {prompt}
-          </p>
-          <p style={{ color: tc.command }}>echo</p>
-          <p style={{ color: tc.param }}>$INTRO</p>
+          <p className="flex-shrink-0 text-t-prompt!">{prompt}</p>
+          <p className="text-t-command!">echo</p>
+          <p className="text-t-param!">$INTRO</p>
         </div>
 
-        {/* Output line with cursor */}
         <div className="flex items-center gap-0 min-h-[1.5em] mt-0.5">
-          <p className="whitespace-pre" style={{ color: tc.text }}>
-            {displayText}
-          </p>
+          <p className="whitespace-pre text-t-text!">{displayText}</p>
           <div
-            className="inline-block rounded-[1px] h-[1.15em] ml-[1px] transition-opacity duration-75 w-[0.58em]"
-            style={{
-              backgroundColor: tc.text,
-              opacity: 1,
-            }}
+            className="inline-block rounded-[1px] h-[1.15em] ml-[1px] transition-opacity duration-75 w-[0.58em] bg-t-text!"
+            style={{ opacity: 1 }}
           />
         </div>
       </div>

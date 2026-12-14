@@ -6,10 +6,8 @@ import ReactDOM from 'react-dom/client'
 import NotFound from './components/pages/NotFound'
 import { ColorModeProvider } from './providers/ColorModeProvider'
 import './styles/index.css'
-// Import the generated route tree
 import { routeTree } from './routeTree.gen'
 
-// Create a new router instance
 const router = createRouter({
   basepath: import.meta.env.BASE_URL,
   defaultNotFoundComponent: () => <NotFound />,
@@ -18,7 +16,6 @@ const router = createRouter({
   scrollRestoration: true,
 })
 
-// Capture click coordinates globally for circular page transitions
 if (typeof window !== 'undefined') {
   window.addEventListener('click', (e) => {
     document.documentElement.style.setProperty('--click-x', `${e.clientX.toString()}px`)
@@ -26,12 +23,13 @@ if (typeof window !== 'undefined') {
   })
 }
 
-// Register the router instance for type-safety
 declare module '@tanstack/react-router' {
   interface Register {
     router: typeof router
   }
 }
+
+if (import.meta.env.DEV) void import('@/dev/perf')
 
 const queryClient = new QueryClient()
 

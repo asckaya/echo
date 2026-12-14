@@ -6,17 +6,16 @@ import type { RoleType } from '@/types'
 import { MotionBox, MotionHover, MotionList } from '@/components/animations/MotionList'
 import { TerminalEntrance } from '@/components/animations/TerminalEntrance'
 import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible'
+import { TerminalTitle, TouchBarSummary } from '@/components/ui/TerminalParts'
 import { TerminalShell } from '@/components/ui/TerminalShell'
-import { SyntaxText } from '@/components/ui/TerminalSyntax'
-import { useThemeConfig } from '@/config/theme'
 import { useColorMode } from '@/hooks/useColorMode'
-import { useLanguage } from '@/hooks/useLanguage'
 import { useLocalizedData } from '@/hooks/useLocalizedData'
 import { useT } from '@/hooks/useT'
 import { cn } from '@/lib/utils'
-import { highlightData } from '@/utils/highlightData'
+import { getLocale } from '@/paraglide/runtime'
+import { useActiveTheme } from '@/themes'
+import { highlightData, HLC } from '@/utils/highlightData'
 
-/* ── Types & config ────────────────────────────────────────────── */
 type FilterType = 'academic' | 'all' | 'industry'
 
 const categoryFilter: Record<string, FilterType> = {
@@ -43,20 +42,18 @@ const roleTypeConfig: Record<RoleType, { color: (dk: boolean) => string; labelKe
   },
 }
 
-/* ── Logos helper ────────────────────────────────────────────── */
 const getIconUrl = (url?: string, company?: string, logos?: Record<string, string>) => {
   if (company && logos?.[company]) return logos[company]
   if (url) {
     try {
       return `https://www.google.com/s2/favicons?domain=${new URL(url).hostname}&sz=64`
     } catch {
-      /* fall through */
+      return null
     }
   }
   return null
 }
 
-/* ── Helpers ────────────────────────────────────────────────────── */
 const fmtDateFn = (v: string | undefined, presentLabel: string, lang: string) => {
   if (!v) return presentLabel
   if (v.toLowerCase() === 'present') return presentLabel
@@ -68,30 +65,21 @@ const fmtDateFn = (v: string | undefined, presentLabel: string, lang: string) =>
   })
 }
 
-/* ── Component ─────────────────────────────────────────────────── */
 const Experience: React.FC = () => {
   const { colorMode } = useColorMode()
   const isDark = colorMode === 'dark'
-  const { locale } = useLanguage()
+  const locale = getLocale()
   const { t } = useT()
-  const {
-    experience: experienceData,
-    experienceTimeline,
-    institutionLogos,
-    siteOwner,
-  } = useLocalizedData()
+  const { experience: experienceData, experienceTimeline, institutionLogos, siteOwner } = useLocalizedData()
   const fmtDate = (v?: string) => fmtDateFn(v, t('experience.present'), locale)
 
   const [filter, setFilter] = useState<FilterType>('all')
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({})
   const [command, setCommand] = useState('')
   const [cmdOutput, setCmdOutput] = useState<string[]>([])
-  /* Palette (centralized) */
-  const { terminalPalette } = useThemeConfig()
-  const tc = terminalPalette.colors(isDark)
-  const hlc = { kw: tc.command, num: tc.highlight, str: tc.success }
+  const theme = useActiveTheme()
+  const tc = theme.terminal.colors(isDark)
 
-  /* ── Data ──────────────────────────────────────────────────── */
   const sorted = useMemo(() => {
     return experienceTimeline
       .map((e) => ({ ...e, isCurrent: !e.end || e.end.toLowerCase() === 'present' }))
@@ -148,7 +136,6 @@ const Experience: React.FC = () => {
 
   const toggleExpanded = (id: string) => setExpandedItems((prev) => ({ ...prev, [id]: !prev[id] }))
 
-  /* ── Command handler ───────────────────────────────────────── */
   const handleCommand = (cmd: string) => {
     const raw = cmd.trim()
     if (!raw) return
@@ -156,8 +143,7 @@ const Experience: React.FC = () => {
     const out = (lines: string[]) => setCmdOutput(lines)
     switch (parts[0]) {
       case 'cat':
-        if (parts[1] === 'skills')
-          out([siteOwner.skills.map((s) => (typeof s === 'string' ? s : s.name)).join(' · ')])
+        if (parts[1] === 'skills') out([siteOwner.skills.map((s) => (typeof s === 'string' ? s : s.name)).join(' · ')])
         else out([`cat: ${parts[1] || ''}: not found`])
         break
       case 'clear':
@@ -201,7 +187,7 @@ const Experience: React.FC = () => {
           <TerminalShell
             bodyClassName="p-0"
             headerRight={
-              <div style={{ color: tc.highlight }}>
+              <div className="text-t-highlight!">
                 {new Date().toLocaleTimeString('en-US', {
                   hour: '2-digit',
                   hour12: false,
@@ -210,75 +196,40 @@ const Experience: React.FC = () => {
                 })}
               </div>
             }
-            title={
-              <div className="flex items-center gap-1">
-                <SyntaxText type="keyword">const </SyntaxText>
-                <SyntaxText className="font-bold" type="variable">
-                  timeline
-                </SyntaxText>
-                <SyntaxText type="punctuation"> = </SyntaxText>
-                <SyntaxText type="keyword">new </SyntaxText>
-                <SyntaxText className="font-bold" type="function">
-                  Explorer
-                </SyntaxText>
-                <SyntaxText type="punctuation">(</SyntaxText>
-                <SyntaxText type="string">'experience'</SyntaxText>
-                <SyntaxText type="punctuation">)</SyntaxText>
-              </div>
-            }
+            title={<TerminalTitle arg="experience" fn="Explorer" name="timeline" />}
             titleAlign="left"
             touchBar={
               <div className="flex items-center justify-between w-full">
-                <div
-                  className="overflow-hidden text-ellipsis whitespace-nowrap"
-                  style={{ color: tc.secondary }}
+                <TouchBarSummary
+                  className="overflow-hidden text-ellipsis whitespace-nowrap text-t-secondary!"
+                  username={siteOwner.terminalUsername}
                 >
-                  <span className="font-bold" style={{ color: tc.prompt }}>
-                    {siteOwner.terminalUsername}
-                  </span>
-                  <span className="mx-1" style={{ color: tc.border }}>
-                    ·
-                  </span>
-                  <span style={{ color: tc.highlight }}>{stats.total.toString()}</span>
+                  <span className="text-t-highlight!">{stats.total.toString()}</span>
                   <span> {t('experience.rolesAcross')} </span>
-                  <span style={{ color: tc.success }}>
+                  <span className="text-t-success!">
                     {stats.current.toString()} {t('experience.currentlyActive')}
                   </span>
-                  <span className="mx-1" style={{ color: tc.border }}>
-                    ·
-                  </span>
-                  <span style={{ color: tc.param }}>
+                  <span className="mx-1 text-t-border!">·</span>
+                  <span className="text-t-param!">
                     {stats.academic.toString()} {t('experience.research')}
                   </span>
                   <span>, </span>
-                  <span style={{ color: tc.warning }}>
+                  <span className="text-t-warning!">
                     {stats.industry.toString()} {t('experience.industry')}
                   </span>
-                </div>
-                <div className="flex-shrink-0" style={{ color: tc.command }}>
-                  ~/experience
-                </div>
+                </TouchBarSummary>
+                <div className="flex-shrink-0 text-t-command!">~/experience</div>
               </div>
             }
           >
-            {/* Education */}
             <MotionBox delay={0.1}>
-              <div
-                className="px-3 md:px-5 py-3 border-b"
-                style={{ backgroundColor: tc.bg, borderColor: tc.border }}
-              >
+              <div className="px-3 md:px-5 py-3 border-b bg-t-bg! border-t-border!">
                 <div className="flex items-center gap-2 mb-2.5">
-                  <div
-                    className="rounded-full h-[3px] w-[14px]"
-                    style={{ backgroundColor: tc.command }}
-                  />
-                  <span
-                    className="text-xs font-bold tracking-widest uppercase"
-                    style={{ color: tc.info }}
-                  >
+                  <div className="rounded-full h-[3px] w-[14px] bg-t-command!" />
+                  <span className="text-xs font-bold tracking-widest uppercase text-t-info!">
                     {t('experience.education')}
                   </span>
-                  <div className="flex-1 h-px" style={{ backgroundColor: tc.border }} />
+                  <div className="flex-1 h-px bg-t-border!" />
                 </div>
                 <div className="flex flex-col gap-1.5 pl-1">
                   {education.map((edu) => {
@@ -286,25 +237,17 @@ const Experience: React.FC = () => {
                     return (
                       <div className="flex items-center gap-2 text-xs" key={edu.course}>
                         {logo ? (
-                          <img
-                            alt=""
-                            className="flex-shrink-0 h-4 w-4 object-contain rounded-sm"
-                            src={logo}
-                          />
+                          <img alt="" className="flex-shrink-0 h-4 w-4 object-contain rounded-sm" src={logo} />
                         ) : (
                           <div
                             className="flex-shrink-0 h-4 w-4 rounded-sm"
                             style={{ backgroundColor: `${tc.command}20` }}
                           />
                         )}
-                        <span className="font-medium" style={{ color: tc.text }}>
-                          {edu.course}
-                        </span>
-                        <span style={{ color: tc.secondary }}>·</span>
-                        <span style={{ color: tc.command }}>{edu.institution}</span>
-                        <span className="ml-auto flex-shrink-0" style={{ color: tc.secondary }}>
-                          {edu.year}
-                        </span>
+                        <span className="font-medium text-t-text!">{edu.course}</span>
+                        <span className="text-t-secondary!">·</span>
+                        <span className="text-t-command!">{edu.institution}</span>
+                        <span className="ml-auto flex-shrink-0 text-t-secondary!">{edu.year}</span>
                       </div>
                     )
                   })}
@@ -312,15 +255,10 @@ const Experience: React.FC = () => {
               </div>
             </MotionBox>
 
-            {/* Filter bar */}
-            <div
-              className="flex items-center gap-1.5 px-3 md:px-5 py-2 border-b"
-              style={{ backgroundColor: tc.bg, borderColor: tc.border }}
-            >
+            <div className="flex items-center gap-1.5 px-3 md:px-5 py-2 border-b bg-t-bg! border-t-border!">
               {(['all', 'academic', 'industry'] as FilterType[]).map((f) => {
                 const active = filter === f
-                const count =
-                  f === 'all' ? stats.total : f === 'academic' ? stats.academic : stats.industry
+                const count = f === 'all' ? stats.total : f === 'academic' ? stats.academic : stats.industry
                 return (
                   <button
                     className={cn(
@@ -330,11 +268,7 @@ const Experience: React.FC = () => {
                     key={f}
                     onClick={() => setFilter(f)}
                     style={{
-                      backgroundColor: active
-                        ? isDark
-                          ? 'rgba(255,255,255,0.1)'
-                          : 'rgba(0,0,0,0.07)'
-                        : 'transparent',
+                      backgroundColor: active ? (isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.07)') : 'transparent',
                       color: active ? tc.text : tc.secondary,
                     }}
                   >
@@ -349,21 +283,13 @@ const Experience: React.FC = () => {
               })}
             </div>
 
-            {/* Experience list */}
-            <div
-              className="overflow-y-auto max-h-[60vh] scrollbar-thin scrollbar-thumb-gray-500/50"
-              style={{ backgroundColor: tc.bg, color: tc.text }}
-            >
+            <div className="overflow-y-auto max-h-[60vh] scrollbar-thin scrollbar-thumb-gray-500/50 bg-t-bg! text-t-text!">
               <MotionList staggerDelay={0.1}>
                 {grouped.map((group) => (
                   <div key={group.year}>
-                    {/* Year heading */}
                     <div
-                      className="flex items-center gap-2 px-3 md:px-5 py-2 border-b"
-                      style={{
-                        backgroundColor: isDark ? 'rgba(0,0,0,0.12)' : 'rgba(0,0,0,0.03)',
-                        borderColor: tc.border,
-                      }}
+                      className="flex items-center gap-2 px-3 md:px-5 py-2 border-b border-t-border!"
+                      style={{ backgroundColor: isDark ? 'rgba(0,0,0,0.12)' : 'rgba(0,0,0,0.03)' }}
                     >
                       <div
                         className="h-2 w-2 rounded-full border-2"
@@ -376,25 +302,21 @@ const Experience: React.FC = () => {
                         className="text-xs font-bold tracking-wider uppercase"
                         style={{ color: group.year === 'Present' ? tc.success : tc.highlight }}
                       >
-                        {group.year === 'Present'
-                          ? t('experience.present').toUpperCase()
-                          : group.year}
+                        {group.year === 'Present' ? t('experience.present').toUpperCase() : group.year}
                       </span>
-                      <span className="text-[10px]" style={{ color: tc.secondary }}>
+                      <span className="text-[10px] text-t-secondary!">
                         {group.year === 'Present'
                           ? `${group.items.length.toString()} ${t('experience.active')}`
                           : group.items.length.toString()}
                       </span>
-                      <div className="flex-1 h-px" style={{ backgroundColor: tc.border }} />
+                      <div className="flex-1 h-px bg-t-border!" />
                     </div>
 
-                    {/* Entries */}
                     {group.items.map((exp) => {
                       const id = `${exp.title}-${exp.company}-${exp.start}`
                       const isExpanded = expandedItems[id] ?? false
                       const rt: RoleType =
-                        exp.roleType ??
-                        (categoryFilter[exp.category] === 'industry' ? 'sde' : 'research')
+                        exp.roleType ?? (categoryFilter[exp.category] === 'industry' ? 'sde' : 'research')
                       const rtCfg = roleTypeConfig[rt]
                       const rtColor = rtCfg.color(isDark)
                       const icon = getIconUrl(exp.companyUrl, exp.company, institutionLogos)
@@ -411,15 +333,10 @@ const Experience: React.FC = () => {
                               className="flex items-start gap-3 px-3 md:px-5 py-3 cursor-pointer group hover:bg-white/5 dark:hover:bg-white/[0.03]"
                               onClick={() => toggleExpanded(id)}
                             >
-                              {/* Logo */}
                               <div className="flex-shrink-0 mt-0.5">
                                 <MotionHover>
                                   {icon ? (
-                                    <img
-                                      alt=""
-                                      className="h-8 w-8 object-contain rounded-md"
-                                      src={icon}
-                                    />
+                                    <img alt="" className="h-8 w-8 object-contain rounded-md" src={icon} />
                                   ) : (
                                     <div
                                       className="flex items-center justify-center h-8 w-8 rounded-md text-sm font-bold"
@@ -434,15 +351,9 @@ const Experience: React.FC = () => {
                                 </MotionHover>
                               </div>
 
-                              {/* Content */}
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center flex-wrap gap-2 mb-0.5">
-                                  <span
-                                    className="text-sm font-semibold"
-                                    style={{ color: tc.text }}
-                                  >
-                                    {exp.title}
-                                  </span>
+                                  <span className="text-sm font-semibold text-t-text!">{exp.title}</span>
                                   <span
                                     className="px-1.5 py-0 text-[10px] font-bold tracking-wider uppercase rounded-sm"
                                     style={{
@@ -453,10 +364,7 @@ const Experience: React.FC = () => {
                                     {t(rtCfg.labelKey)}
                                   </span>
                                   {exp.isCurrent && (
-                                    <div
-                                      className="flex-shrink-0 h-1.5 w-1.5 rounded-full"
-                                      style={{ backgroundColor: tc.success }}
-                                    />
+                                    <div className="flex-shrink-0 h-1.5 w-1.5 rounded-full bg-t-success!" />
                                   )}
                                 </div>
                                 <div className="flex items-center flex-wrap gap-1 text-xs">
@@ -472,24 +380,16 @@ const Experience: React.FC = () => {
                                       {exp.company}
                                     </a>
                                   ) : (
-                                    <span style={{ color: tc.command }}>{exp.company}</span>
+                                    <span className="text-t-command!">{exp.company}</span>
                                   )}
-                                  {exp.location && (
-                                    <span style={{ color: tc.secondary }}>· {exp.location}</span>
-                                  )}
+                                  {exp.location && <span className="text-t-secondary!">· {exp.location}</span>}
                                 </div>
-                                <div
-                                  className="md:hidden mt-0.5 text-[10px]"
-                                  style={{ color: tc.secondary }}
-                                >
+                                <div className="md:hidden mt-0.5 text-[10px] text-t-secondary!">
                                   {fmtDate(exp.start)} – {fmtDate(exp.end)}
                                 </div>
                               </div>
 
-                              <div
-                                className="hidden md:block flex-shrink-0 w-40 pt-0.5 text-right text-xs"
-                                style={{ color: tc.secondary }}
-                              >
+                              <div className="hidden md:block flex-shrink-0 w-40 pt-0.5 text-right text-xs text-t-secondary!">
                                 {fmtDate(exp.start)} – {fmtDate(exp.end)}
                               </div>
 
@@ -497,8 +397,8 @@ const Experience: React.FC = () => {
                                 className={cn(
                                   'flex-shrink-0 mt-1.5 w-2.5 h-2.5 transition-transform duration-200',
                                   isExpanded && 'rotate-180',
+                                  'text-secondary',
                                 )}
-                                style={{ color: tc.secondary }}
                               />
                             </div>
 
@@ -511,28 +411,17 @@ const Experience: React.FC = () => {
                                   }}
                                 >
                                   {exp.summary && (
-                                    <div
-                                      className="mb-2 text-xs leading-relaxed"
-                                      style={{ color: tc.highlight }}
-                                    >
-                                      {highlightData(exp.summary, hlc)}
+                                    <div className="mb-2 text-xs leading-relaxed text-t-highlight!">
+                                      {highlightData(exp.summary, HLC)}
                                     </div>
                                   )}
                                   <div className="flex flex-col gap-1">
                                     {exp.highlights.map((line: string, i: number) => (
                                       <div className="flex items-start gap-2 text-xs" key={i}>
-                                        <span
-                                          className="flex-shrink-0 mt-0.5"
-                                          style={{ color: rtColor }}
-                                        >
+                                        <span className="flex-shrink-0 mt-0.5" style={{ color: rtColor }}>
                                           ·
                                         </span>
-                                        <span
-                                          className="leading-relaxed"
-                                          style={{ color: tc.text }}
-                                        >
-                                          {highlightData(line, hlc)}
-                                        </span>
+                                        <span className="leading-relaxed text-t-text!">{highlightData(line, HLC)}</span>
                                       </div>
                                     ))}
                                   </div>
@@ -548,49 +437,27 @@ const Experience: React.FC = () => {
               </MotionList>
             </div>
 
-            {/* Academic Reviewing */}
             {reviewingItems.length > 0 && (
               <MotionBox delay={0.2}>
-                <div
-                  className="px-3 md:px-5 py-4 border-t"
-                  style={{ backgroundColor: tc.bg, borderColor: tc.border }}
-                >
+                <div className="px-3 md:px-5 py-4 border-t bg-t-bg! border-t-border!">
                   <div className="flex items-center gap-2 mb-3">
-                    <div
-                      className="rounded-full h-[3px] w-[14px]"
-                      style={{ backgroundColor: tc.param }}
-                    />
-                    <span
-                      className="text-xs font-bold tracking-widest uppercase"
-                      style={{ color: tc.info }}
-                    >
+                    <div className="rounded-full h-[3px] w-[14px] bg-t-param!" />
+                    <span className="text-xs font-bold tracking-widest uppercase text-t-info!">
                       {t('experience.academicReviewing')}
                     </span>
-                    <span className="text-[10px]" style={{ color: tc.secondary }}>
-                      {reviewingItems.length.toString()}
-                    </span>
-                    <div className="flex-1 h-px" style={{ backgroundColor: tc.border }} />
+                    <span className="text-[10px] text-t-secondary!">{reviewingItems.length.toString()}</span>
+                    <div className="flex-1 h-px bg-t-border!" />
                   </div>
                   <div className="flex flex-col gap-2">
                     {reviewingByYear.map(([year, items]) => (
                       <div className="flex flex-wrap items-start gap-3" key={year}>
-                        <span
-                          className="flex-shrink-0 w-9 text-xs font-bold"
-                          style={{ color: tc.highlight }}
-                        >
-                          {year}
-                        </span>
+                        <span className="flex-shrink-0 w-9 text-xs font-bold text-t-highlight!">{year}</span>
                         <div className="flex flex-wrap gap-1.5">
                           {items.map((item, idx) => (
                             <MotionHover key={`${item.venue}-${idx.toString()}`}>
                               <span
-                                className="px-2 py-0.5 text-xs rounded-full border cursor-default transition-colors"
-                                style={{
-                                  borderColor: isDark
-                                    ? 'rgba(255,255,255,0.15)'
-                                    : 'rgba(0,0,0,0.1)',
-                                  color: tc.command,
-                                }}
+                                className="px-2 py-0.5 text-xs rounded-full border cursor-default transition-colors text-t-command!"
+                                style={{ borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)' }}
                               >
                                 {item.venue.replace(/\s*\d{4}\s*/, ' ').trim()}
                               </span>
@@ -604,15 +471,10 @@ const Experience: React.FC = () => {
               </MotionBox>
             )}
 
-            {/* Command output */}
             {cmdOutput.length > 0 && (
               <div
-                className="px-3 md:px-5 py-2 border-t font-mono text-xs whitespace-pre-wrap"
-                style={{
-                  backgroundColor: isDark ? 'rgba(0,0,0,0.2)' : 'rgba(0,0,0,0.03)',
-                  borderColor: tc.border,
-                  color: tc.text,
-                }}
+                className="px-3 md:px-5 py-2 border-t font-mono text-xs whitespace-pre-wrap border-t-border! text-t-text!"
+                style={{ backgroundColor: isDark ? 'rgba(0,0,0,0.2)' : 'rgba(0,0,0,0.03)' }}
               >
                 {cmdOutput.map((line, i) => (
                   <div key={i}>{line}</div>
@@ -620,14 +482,8 @@ const Experience: React.FC = () => {
               </div>
             )}
 
-            {/* Command line */}
-            <div
-              className="flex items-center px-3 md:px-5 py-2 border-t text-xs font-mono"
-              style={{ backgroundColor: tc.header, borderColor: tc.border }}
-            >
-              <span className="flex-shrink-0 mr-2" style={{ color: tc.prompt }}>
-                $
-              </span>
+            <div className="flex items-center px-3 md:px-5 py-2 border-t text-xs font-mono bg-t-header! border-t-border!">
+              <span className="flex-shrink-0 mr-2 text-t-prompt!">$</span>
               <input
                 className="flex-1 bg-transparent border-none outline-none focus:ring-0 p-0 text-xs font-mono placeholder:opacity-50"
                 onChange={(e) => setCommand(e.target.value)}
@@ -639,10 +495,7 @@ const Experience: React.FC = () => {
                 type="text"
                 value={command}
               />
-              <div
-                className="ml-1 h-3 w-1.5 animate-pulse"
-                style={{ backgroundColor: tc.prompt }}
-              />
+              <div className="ml-1 h-3 w-1.5 animate-pulse bg-t-prompt!" />
             </div>
           </TerminalShell>
         </TerminalEntrance>

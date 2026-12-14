@@ -1,7 +1,6 @@
-import { AnimatePresence, m } from 'framer-motion'
+import { AnimatePresence, m } from 'motion/react'
 import React, { useEffect, useMemo, useState } from 'react'
 
-import { useThemeConfig } from '@/config/theme'
 import { useColorMode } from '@/hooks/useColorMode'
 
 const BOOT_LOGS = [
@@ -37,10 +36,7 @@ const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
 
   const { colorMode } = useColorMode()
   const isDark = colorMode === 'dark'
-  const { terminalPalette } = useThemeConfig()
-  const tc = terminalPalette.colors(isDark)
 
-  // Rapid log printing
   useEffect(() => {
     if (currentLogIndex < BOOT_LOGS.length) {
       const delay = Math.random() * 80 + 20
@@ -49,13 +45,11 @@ const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
       }, delay)
       return () => clearTimeout(timeout)
     } else {
-      // Show logo after logs finish
       const timeout = setTimeout(() => setShowLogo(true), 200)
       return () => clearTimeout(timeout)
     }
   }, [currentLogIndex])
 
-  // Finish splash screen
   useEffect(() => {
     if (showLogo) {
       const timeout = setTimeout(() => {
@@ -81,37 +75,21 @@ const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
         >
           <div className="flex items-center justify-center h-full p-6">
             <div className="flex flex-col items-start gap-0 max-w-[800px] w-full">
-              {/* Boot Logs */}
               <div className="flex flex-col items-start gap-1 mb-6 w-full">
                 {visibleLogs.map((log, i) => (
-                  <div
-                    className="font-mono text-[10px] md:text-xs lg:text-sm opacity-90"
-                    key={i}
-                    style={{ color: tc.prompt }}
-                  >
+                  <div className="font-mono text-[10px] md:text-xs lg:text-sm opacity-90 text-t-prompt!" key={i}>
                     {log}
                   </div>
                 ))}
               </div>
 
-              {/* Logo Reveal */}
               <AnimatePresence>
                 {showLogo && (
-                  <m.div
-                    animate={{ opacity: 1, y: 0 }}
-                    initial={{ opacity: 0, y: 10 }}
-                    transition={{ duration: 0.5 }}
-                  >
-                    <pre
-                      className="font-mono text-[10px] md:text-xs lg:text-sm leading-[1.1] bg-transparent"
-                      style={{ color: tc.highlight }}
-                    >
+                  <m.div animate={{ opacity: 1, y: 0 }} initial={{ opacity: 0, y: 10 }} transition={{ duration: 0.5 }}>
+                    <pre className="font-mono text-[10px] md:text-xs lg:text-sm leading-[1.1] bg-transparent text-t-highlight!">
                       {ASCII_LOGO}
                     </pre>
-                    <p
-                      className="font-mono text-xs mt-4 opacity-80"
-                      style={{ color: tc.secondary }}
-                    >
+                    <p className="font-mono text-xs mt-4 opacity-80 text-t-secondary!">
                       Welcome to Ascka Personal System v1.0
                     </p>
                   </m.div>
@@ -120,7 +98,6 @@ const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
             </div>
           </div>
 
-          {/* CRT Scanline Effect for Splash */}
           <div
             className="absolute inset-0 pointer-events-none z-[10000]"
             style={{

@@ -5,7 +5,7 @@ import { MotionHover } from '@/components/animations/MotionList'
 import { Button } from '@/components/ui/button'
 import { useColorMode } from '@/hooks/useColorMode'
 import { useT } from '@/hooks/useT'
-import { type ThemeKey, themes, useThemeContext } from '@/themes/hooks'
+import { themes, useThemeContext } from '@/themes'
 
 export const ThemePicker: React.FC<{ showLabel?: boolean }> = ({ showLabel }) => {
   const { activeTheme, currentThemeKey, setTheme } = useThemeContext()
@@ -31,7 +31,6 @@ export const ThemePicker: React.FC<{ showLabel?: boolean }> = ({ showLabel }) =>
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [isOpen])
 
-  // Terminal aesthetic colors for the dropdown
   const tc = activeTheme.terminal.colors(isDark)
   const menuBg = tc.bg
   const menuText = tc.text
@@ -52,9 +51,7 @@ export const ThemePicker: React.FC<{ showLabel?: boolean }> = ({ showLabel }) =>
       >
         <MotionHover className="flex items-center gap-1.5">
           <Palette className="h-4 w-4" />
-          {showLabel && (
-            <span className="text-xs font-medium uppercase tracking-wider">{t('nav_theme')}</span>
-          )}
+          {showLabel && <span className="text-xs font-medium uppercase tracking-wider">{t('nav_theme')}</span>}
         </MotionHover>
       </Button>
 
@@ -67,7 +64,7 @@ export const ThemePicker: React.FC<{ showLabel?: boolean }> = ({ showLabel }) =>
           }}
         >
           <div className="flex flex-col w-full">
-            {(Object.keys(themes) as ThemeKey[]).map((key) => (
+            {Object.keys(themes).map((key) => (
               <div
                 className="flex items-center justify-between px-3 py-2 cursor-pointer transition-colors duration-200"
                 key={key}
@@ -87,9 +84,7 @@ export const ThemePicker: React.FC<{ showLabel?: boolean }> = ({ showLabel }) =>
                 >
                   {themes[key].name}
                 </span>
-                {currentThemeKey === key && (
-                  <Check className="h-2.5 w-2.5" style={{ color: tc.success }} />
-                )}
+                {currentThemeKey === key && <Check className="h-2.5 w-2.5 text-t-success!" />}
               </div>
             ))}
           </div>

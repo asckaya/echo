@@ -4,17 +4,17 @@ import { createElement } from 'react'
 
 import { TerminalShell } from '@/components/ui/TerminalShell'
 import { StatusGroup, StatusSegment, SyntaxText } from '@/components/ui/TerminalSyntax'
-import { useThemeConfig } from '@/config/theme'
 import { useColorMode } from '@/hooks/useColorMode'
 import { useLocalizedData } from '@/hooks/useLocalizedData'
 import { useT } from '@/hooks/useT'
 import { cn } from '@/lib/utils'
+import { useActiveTheme } from '@/themes'
 
 const SelectedProjectsSection = () => {
   const { projects, siteConfig, siteOwner } = useLocalizedData()
   const { t } = useT()
   const { colorMode } = useColorMode()
-  const { buildCategoryThemes } = useThemeConfig()
+  const buildCategoryThemes = useActiveTheme().categoryThemes
   const themes = buildCategoryThemes(colorMode === 'dark')
   const selected = (siteConfig.selectedProjectSlugs ?? []).flatMap((slug) =>
     projects.filter((project) => project.slug === slug),
@@ -78,10 +78,7 @@ const SelectedProjectsSection = () => {
                         target="_blank"
                       >
                         {project.title}
-                        <ArrowUpRight
-                          aria-hidden="true"
-                          className="size-3 shrink-0 self-center text-primary"
-                        />
+                        <ArrowUpRight aria-hidden="true" className="size-3 shrink-0 self-center text-primary" />
                       </a>
                     ) : (
                       project.title

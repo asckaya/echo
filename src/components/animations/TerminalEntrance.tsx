@@ -1,4 +1,4 @@
-import { AnimatePresence, m, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, m, useReducedMotion } from 'motion/react'
 import React, { useEffect, useState } from 'react'
 
 import { useLocalizedData } from '@/hooks/useLocalizedData'
@@ -9,7 +9,6 @@ interface TerminalEntranceProps {
   path?: string
 }
 
-// Module-level variable to store the timestamp of the last page transition/mount
 let lastEntranceTime = 0
 const ANIMATION_COOLDOWN_MS = 10000 // 10 seconds
 
@@ -19,15 +18,11 @@ export const TerminalEntrance: React.FC<TerminalEntranceProps> = ({ children, pa
   const [shouldSkip] = useState(
     () => prefersReducedMotion === true || Date.now() - lastEntranceTime < ANIMATION_COOLDOWN_MS,
   )
-  const [phase, setPhase] = useState<'command' | 'content' | 'loading'>(
-    shouldSkip ? 'content' : 'command',
-  )
+  const [phase, setPhase] = useState<'command' | 'content' | 'loading'>(shouldSkip ? 'content' : 'command')
   const [commandText, setCommandText] = useState('')
   const fullCommand = `cat ${path}/index.md`
 
   useEffect(() => {
-    // Update the timestamp when this page mounts/changes,
-    // so successive quick navigations continue to skip.
     lastEntranceTime = Date.now()
   }, [path])
 

@@ -1,14 +1,15 @@
 import { Link, useParams } from '@tanstack/react-router'
 import { Calendar, ChevronLeft, Folder, Tag } from 'lucide-react'
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 
 import { TerminalEntrance } from '@/components/animations/TerminalEntrance'
 import { Badge } from '@/components/ui/badge'
+import { Clock } from '@/components/ui/Clock'
 import { TerminalShell } from '@/components/ui/TerminalShell'
-import { useThemeConfig } from '@/config/theme'
 import { useColorMode } from '@/hooks/useColorMode'
 import { useLocalizedData } from '@/hooks/useLocalizedData'
 import { useT } from '@/hooks/useT'
+import { useActiveTheme } from '@/themes'
 
 const fmtDate = (v?: string) => {
   if (!v) return ''
@@ -23,24 +24,11 @@ export const PostPage: React.FC = () => {
   const isDark = colorMode === 'dark'
   const { t } = useT()
   const { articles, siteOwner } = useLocalizedData()
-  const [currentTime, setCurrentTime] = useState(new Date())
 
   const post = articles.find((a) => a.slug === postId)
 
-  const { articleCategoryColors: categoryColors, terminalPalette } = useThemeConfig()
-  const tc = terminalPalette.colors(isDark)
-
-  useEffect(() => {
-    const interval = setInterval(() => setCurrentTime(new Date()), 1000)
-    return () => clearInterval(interval)
-  }, [])
-
-  const formattedTime = currentTime.toLocaleTimeString('en-US', {
-    hour: '2-digit',
-    hour12: false,
-    minute: '2-digit',
-    second: '2-digit',
-  })
+  const theme = useActiveTheme()
+  const categoryColors = theme.articleCategoryColors
 
   if (!post) {
     return (
@@ -49,20 +37,14 @@ export const PostPage: React.FC = () => {
         style={{ backgroundColor: isDark ? '#111827' : '#f9fafb' }}
       >
         <div className="max-w-md w-full px-4">
-          <TerminalShell
-            headerRight={formattedTime}
-            title="404 Not Found"
-          >
+          <TerminalShell headerRight={<Clock />} title="404 Not Found">
             <div className="p-6 text-center">
-              <h1 className="text-xl font-mono font-bold mb-2" style={{ color: tc.highlight }}>
-                err: post_not_found
-              </h1>
-              <p className="text-xs font-mono mb-6" style={{ color: tc.secondary }}>
+              <h1 className="text-xl font-mono font-bold mb-2 text-t-highlight!">err: post_not_found</h1>
+              <p className="text-xs font-mono mb-6 text-t-secondary!">
                 The specified article does not exist or is not available.
               </p>
               <Link
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs border rounded-md transition-all duration-150 no-underline"
-                style={{ borderColor: tc.border, color: tc.command }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs border rounded-md transition-all duration-150 no-underline border-t-border! text-t-command!"
                 to="/"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
@@ -87,12 +69,7 @@ export const PostPage: React.FC = () => {
         <TerminalEntrance path={`post/${postId}`}>
           <div className="mb-4">
             <Link
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs border rounded-md transition-all duration-150 no-underline"
-              style={{
-                backgroundColor: tc.bg,
-                borderColor: tc.border,
-                color: tc.command,
-              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs border rounded-md transition-all duration-150 no-underline bg-t-bg! border-t-border! text-t-command!"
               to="/articles"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
@@ -102,34 +79,31 @@ export const PostPage: React.FC = () => {
 
           <TerminalShell
             bodyClassName="p-6 md:p-8"
-            headerRight={formattedTime}
+            headerRight={<Clock />}
             title={`cat articles/${postId}.md`}
             touchBar={
-              <div className="flex items-center gap-2 text-xs font-mono" style={{ color: tc.secondary }}>
-                <span className="font-bold" style={{ color: tc.prompt }}>
-                  {siteOwner.terminalUsername}
-                </span>
+              <div className="flex items-center gap-2 text-xs font-mono text-t-secondary!">
+                <span className="font-bold text-t-prompt!">{siteOwner.terminalUsername}</span>
                 <span>/articles/{postId}.md</span>
               </div>
             }
           >
             <article className="prose dark:prose-invert max-w-none font-mono">
-              {/* Header Info */}
-              <div className="border-b border-dashed pb-6 mb-6" style={{ borderColor: tc.border }}>
-                <h1 className="text-xl md:text-2xl lg:text-3xl font-bold tracking-tight mb-4" style={{ color: tc.text }}>
+              <div className="border-b border-dashed pb-6 mb-6 border-t-border!">
+                <h1 className="text-xl md:text-2xl lg:text-3xl font-bold tracking-tight mb-4 text-t-text!">
                   {post.title}
                 </h1>
-                
-                <div className="flex flex-wrap items-center gap-4 text-xs font-mono" style={{ color: tc.secondary }}>
+
+                <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-t-secondary!">
                   {post.date && (
                     <div className="flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5" style={{ color: tc.highlight }} />
+                      <Calendar className="w-3.5 h-3.5 text-t-highlight!" />
                       <span>{fmtDate(post.date)}</span>
                     </div>
                   )}
 
                   <div className="flex items-center gap-1.5">
-                    <Folder className="w-3.5 h-3.5" style={{ color: tc.command }} />
+                    <Folder className="w-3.5 h-3.5 text-t-command!" />
                     <span
                       className="px-1.5 py-0.5 rounded-sm text-[10px] font-bold uppercase"
                       style={{
@@ -143,16 +117,13 @@ export const PostPage: React.FC = () => {
 
                   {post.tags.length > 0 && (
                     <div className="flex items-center gap-1.5">
-                      <Tag className="w-3.5 h-3.5" style={{ color: tc.info }} />
+                      <Tag className="w-3.5 h-3.5 text-t-info!" />
                       <div className="flex flex-wrap gap-1">
                         {post.tags.map((tag) => (
                           <Badge
-                            className="text-[10px] py-0 px-1 border-none font-normal"
+                            className="text-[10px] py-0 px-1 border-none font-normal text-t-secondary!"
                             key={tag}
-                            style={{
-                              backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
-                              color: tc.secondary,
-                            }}
+                            style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)' }}
                           >
                             #{tag}
                           </Badge>
@@ -163,13 +134,8 @@ export const PostPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* MDX Body Content */}
               <div className="text-sm md:text-base leading-relaxed break-words font-sans prose dark:prose-invert">
-                {PostContent ? (
-                  <PostContent />
-                ) : (
-                  <p className="italic opacity-80">{post.summary}</p>
-                )}
+                {PostContent ? <PostContent /> : <p className="italic opacity-80">{post.summary}</p>}
               </div>
             </article>
           </TerminalShell>

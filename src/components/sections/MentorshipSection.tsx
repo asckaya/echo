@@ -30,11 +30,7 @@ const MentorshipSection: React.FC = () => {
         )}
         <div className="flex flex-col">
           {about.mentorship.mentees.map((mentee, index) => (
-            <div
-              className="flex items-center border-b gap-3 py-2.5"
-              key={index}
-              style={{ borderColor: tc.border }}
-            >
+            <div className="flex items-center border-b gap-3 py-2.5" key={index} style={{ borderColor: tc.border }}>
               <div className="bg-cyan-400 rounded-full flex-shrink-0 h-1.5 w-1.5" />
               <a
                 className="no-underline hover:no-underline group"

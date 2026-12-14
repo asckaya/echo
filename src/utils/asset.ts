@@ -1,10 +1,12 @@
-export const withBase = (path?: string) => {
+const BASE = import.meta.env.BASE_URL || '/'
+const BASE_DIR = BASE.endsWith('/') ? BASE : `${BASE}/`
+
+export function withBase(path: string): string
+export function withBase(path: string | undefined): string | undefined
+export function withBase(path: undefined): undefined
+export function withBase(path?: string) {
   if (!path) return path
-  const clean = path.startsWith('/') ? path.slice(1) : path
-  const baseEnv = import.meta.env.BASE_URL as string | undefined
-  const base = baseEnv && baseEnv !== '' ? baseEnv : '/'
-  const normalized = base.endsWith('/') ? base : base + '/'
-  return normalized + clean
+  return BASE_DIR + (path.startsWith('/') ? path.slice(1) : path)
 }
 
 export const linkIcon = (url: string): string => {

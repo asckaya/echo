@@ -14,14 +14,7 @@ export const AwardKindSchema = z.enum([
 
 export const ExperienceCategorySchema = z.enum(['academic', 'industry', 'leadership', 'research'])
 
-export const ProjectCategorySchema = z.enum([
-  'data',
-  'healthcare',
-  'nlp',
-  'robotics',
-  'tooling',
-  'web-app',
-])
+export const ProjectCategorySchema = z.enum(['data', 'healthcare', 'nlp', 'robotics', 'tooling', 'web-app'])
 
 export const ProjectStatusSchema = z.enum(['ongoing', 'completed', 'archived', 'planned'])
 
@@ -31,26 +24,10 @@ export const PublicationStatusSchema = z.enum(['accepted', 'preprint', 'publishe
 
 export const RoleTypeSchema = z.enum(['leadership', 'mle', 'research', 'sde', 'teaching'])
 
-export const TalkTypeSchema = z.enum([
-  'invited',
-  'keynote',
-  'oral',
-  'other',
-  'panel',
-  'poster',
-  'tutorial',
-  'workshop',
-])
+export const TalkTypeSchema = z.enum(['invited', 'keynote', 'oral', 'other', 'panel', 'poster', 'tutorial', 'workshop'])
 
-export const TeachingRoleSchema = z.enum([
-  'co-instructor',
-  'guest-lecturer',
-  'instructor',
-  'other',
-  'ta',
-])
+export const TeachingRoleSchema = z.enum(['co-instructor', 'guest-lecturer', 'instructor', 'other', 'ta'])
 
-// journal is used in real content files alongside the legacy set
 export const VenueTypeSchema = z.enum(['conference', 'demo', 'journal', 'preprint', 'workshop'])
 
 export const AwardSchema = z.object({
@@ -145,7 +122,6 @@ export const TeachingEntrySchema = z.object({
   semester: z.string(),
 })
 
-/** Frontmatter-only shape (no Content component) */
 export const ProjectFrontmatterSchema = z
   .object({
     badge: z.string().optional(),
@@ -173,7 +149,6 @@ export const ProjectFrontmatterSchema = z
     return { ...data, summary }
   })
 
-/** Frontmatter-only shape (no Content component) */
 export const PublicationFrontmatterSchema = z
   .object({
     abstract: z.string().optional(),
@@ -205,7 +180,6 @@ export const PublicationFrontmatterSchema = z
     return { ...data, abstract }
   })
 
-/** Frontmatter-only shape (no Content component) */
 export const AboutFrontmatterSchema = z.object({
   bio: z.string(),
   journey: z.string(),
@@ -213,25 +187,20 @@ export const AboutFrontmatterSchema = z.object({
     .object({
       description: z.string().optional(),
       heading: z.string(),
-      mentees: z.array(
-        z.object({ name: z.string(), note: z.string().optional(), url: z.string() }),
-      ),
+      mentees: z.array(z.object({ name: z.string(), note: z.string().optional(), url: z.string() })),
     })
     .optional(),
   researchTitle: z.string().optional(),
   version: z
     .object({
       current: z.string(),
-      history: z.array(
-        z.object({ features: z.array(z.string()), title: z.string(), version: z.string() }),
-      ),
+      history: z.array(z.object({ features: z.array(z.string()), title: z.string(), version: z.string() })),
     })
     .optional(),
 })
 
 export const AwardsJsonSchema = z.array(AwardSchema)
 
-/** experience.json — education + optional reviewing + timeline */
 export const ExperienceJsonSchema = z.object({
   education: z.object({
     courses: z.array(

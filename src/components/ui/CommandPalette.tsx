@@ -15,23 +15,32 @@ import {
 } from 'lucide-react'
 import React, { useEffect, useState } from 'react'
 
-import type { ThemeKey } from '@/themes/registry'
-
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useColorMode } from '@/hooks/useColorMode'
-import { useLanguage } from '@/hooks/useLanguage'
 import { useLocalizedData } from '@/hooks/useLocalizedData'
 import { useT } from '@/hooks/useT'
-import { useThemeContext } from '@/themes/hooks'
+import { getLocale, setLocale } from '@/paraglide/runtime'
+import { useThemeContext } from '@/themes'
 import { themes } from '@/themes/registry'
+
+const NAV_ITEMS = [
+  { icon: Home, key: 'nav.home', to: '/' },
+  { icon: FolderCode, key: 'nav.projects', to: '/projects' },
+  { icon: FileText, key: 'nav.publications', to: '/publications' },
+  { icon: Milestone, key: 'nav.experience', to: '/experience' },
+  { icon: BookOpen, key: 'nav.articles', to: '/articles' },
+  { icon: User, key: 'nav.about', to: '/about' },
+] as const
 
 export const CommandPalette: React.FC = () => {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
-  const [history, setHistory] = useState<{ cmd: string; content: React.ReactNode; type: 'cmd' | 'error' | 'output' }[]>([])
+  const [history, setHistory] = useState<{ cmd: string; content: React.ReactNode; type: 'cmd' | 'error' | 'output' }[]>(
+    [],
+  )
   const navigate = useNavigate()
   const { colorMode, toggleColorMode } = useColorMode()
-  const { locale, setLocale } = useLanguage()
+  const locale = getLocale()
   const { activeTheme, setTheme } = useThemeContext()
   const { articles, siteOwner } = useLocalizedData()
   const { t } = useT()
@@ -70,9 +79,8 @@ export const CommandPalette: React.FC = () => {
     const args = trimmed.split(/\s+/)
     const baseCmd = args[0].toLowerCase()
 
-    // Add command itself to history
     const cmdLine = `${siteOwner.terminalUsername}@${siteOwner.terminalHostname}:~$ ${trimmed}`
-    
+
     if (baseCmd === 'clear') {
       setHistory([])
       setSearch('')
@@ -93,17 +101,37 @@ export const CommandPalette: React.FC = () => {
           cmd: trimmed,
           content: (
             <div className="text-[var(--secondary-text)] leading-loose select-none">
-              <div><span className="text-[var(--accent-color)] font-bold">ls</span> - list all site sections/pages</div>
-              <div><span className="text-[var(--accent-color)] font-bold">cd &lt;page&gt;</span> - navigate to page (e.g. <span className="text-[var(--text-color)]">cd projects</span>, <span className="text-[var(--text-color)]">cd articles</span>)</div>
-              <div><span className="text-[var(--accent-color)] font-bold">find &lt;keyword&gt;</span> - search articles by title, tags or summary</div>
-              <div><span className="text-[var(--accent-color)] font-bold">theme &lt;name&gt;</span> - change theme (e.g. <span className="text-[var(--text-color)]">theme dracula</span>, <span className="text-[var(--text-color)]">theme catppuccin</span>)</div>
-              <div><span className="text-[var(--accent-color)] font-bold">neofetch</span> - show cute system & author info card</div>
-              <div><span className="text-[var(--accent-color)] font-bold">clear</span> - clear search / command input</div>
-              <div><span className="text-[var(--accent-color)] font-bold">exit</span> - close command palette</div>
+              <div>
+                <span className="text-[var(--accent-color)] font-bold">ls</span> - list all site sections/pages
+              </div>
+              <div>
+                <span className="text-[var(--accent-color)] font-bold">cd &lt;page&gt;</span> - navigate to page (e.g.{' '}
+                <span className="text-[var(--text-color)]">cd projects</span>,{' '}
+                <span className="text-[var(--text-color)]">cd articles</span>)
+              </div>
+              <div>
+                <span className="text-[var(--accent-color)] font-bold">find &lt;keyword&gt;</span> - search articles by
+                title, tags or summary
+              </div>
+              <div>
+                <span className="text-[var(--accent-color)] font-bold">theme &lt;name&gt;</span> - change theme (e.g.{' '}
+                <span className="text-[var(--text-color)]">theme dracula</span>,{' '}
+                <span className="text-[var(--text-color)]">theme catppuccin</span>)
+              </div>
+              <div>
+                <span className="text-[var(--accent-color)] font-bold">neofetch</span> - show cute system & author info
+                card
+              </div>
+              <div>
+                <span className="text-[var(--accent-color)] font-bold">clear</span> - clear search / command input
+              </div>
+              <div>
+                <span className="text-[var(--accent-color)] font-bold">exit</span> - close command palette
+              </div>
             </div>
           ),
-          type: 'output'
-        }
+          type: 'output',
+        },
       ])
       setSearch('')
       return
@@ -118,19 +146,28 @@ export const CommandPalette: React.FC = () => {
           {
             cmd: trimmed,
             content: <div className="text-yellow-500 font-bold">Usage: find &lt;keyword&gt; (e.g. find react)</div>,
-            type: 'error'
-          }
+            type: 'error',
+          },
         ])
         setSearch('')
         return
       }
 
-      const matches = (articles as { category: string; description?: string; slug: string; summary?: string; tags: string[]; title: string }[]).filter(
+      const matches = (
+        articles as {
+          category: string
+          description?: string
+          slug: string
+          summary?: string
+          tags: string[]
+          title: string
+        }[]
+      ).filter(
         (art) =>
           art.title.toLowerCase().includes(keyword) ||
           (art.description ?? '').toLowerCase().includes(keyword) ||
           (art.summary ?? '').toLowerCase().includes(keyword) ||
-          art.tags.some((t) => t.toLowerCase().includes(keyword))
+          art.tags.some((t) => t.toLowerCase().includes(keyword)),
       )
 
       setHistory((prev) => [
@@ -144,7 +181,9 @@ export const CommandPalette: React.FC = () => {
                 <div className="text-[var(--secondary-text)]">No articles found matching "{keyword}".</div>
               ) : (
                 <>
-                  <div className="text-[var(--accent-color)] font-bold">Found {matches.length} matching article(s):</div>
+                  <div className="text-[var(--accent-color)] font-bold">
+                    Found {matches.length} matching article(s):
+                  </div>
                   <div className="flex flex-col gap-1.5 pl-2">
                     {matches.map((art) => (
                       <div className="flex items-center gap-2" key={art.slug}>
@@ -165,8 +204,8 @@ export const CommandPalette: React.FC = () => {
               )}
             </div>
           ),
-          type: 'output'
-        }
+          type: 'output',
+        },
       ])
       setSearch('')
       return
@@ -188,8 +227,8 @@ export const CommandPalette: React.FC = () => {
               <span className="text-[var(--accent-color)] font-bold">about/</span>
             </div>
           ),
-          type: 'output'
-        }
+          type: 'output',
+        },
       ])
       setSearch('')
       return
@@ -204,7 +243,7 @@ export const CommandPalette: React.FC = () => {
           content: (
             <div className="leading-relaxed flex gap-6 select-none animate-in fade-in zoom-in duration-200">
               <div className="text-[var(--accent-color)] font-bold whitespace-pre">
-{`   /\\_/\\
+                {`   /\\_/\\
   ( o.o )
    > ^ <
   /     \\
@@ -212,19 +251,34 @@ export const CommandPalette: React.FC = () => {
   \\__/\\_/`}
               </div>
               <div>
-                <div className="font-bold text-[var(--accent-color)]">{siteOwner.terminalUsername}@{siteOwner.terminalHostname}</div>
+                <div className="font-bold text-[var(--accent-color)]">
+                  {siteOwner.terminalUsername}@{siteOwner.terminalHostname}
+                </div>
                 <div className="opacity-50">-------------------------</div>
-                <div><span className="text-[var(--secondary-text)]">OS:</span> TermHub OS v1.0.0</div>
-                <div><span className="text-[var(--secondary-text)]">Host:</span> React 19 + Vite 8</div>
-                <div><span className="text-[var(--secondary-text)]">Router:</span> TanStack Router</div>
-                <div><span className="text-[var(--secondary-text)]">Theme:</span> {activeTheme.name}</div>
-                <div><span className="text-[var(--secondary-text)]">Locale:</span> {locale === 'zh' ? 'zh-CN (Chinese)' : 'en-US (English)'}</div>
-                <div><span className="text-[var(--secondary-text)]">Time:</span> {new Date().toLocaleTimeString()}</div>
+                <div>
+                  <span className="text-[var(--secondary-text)]">OS:</span> TermHub OS v1.0.0
+                </div>
+                <div>
+                  <span className="text-[var(--secondary-text)]">Host:</span> React 19 + Vite 8
+                </div>
+                <div>
+                  <span className="text-[var(--secondary-text)]">Router:</span> TanStack Router
+                </div>
+                <div>
+                  <span className="text-[var(--secondary-text)]">Theme:</span> {activeTheme.name}
+                </div>
+                <div>
+                  <span className="text-[var(--secondary-text)]">Locale:</span>{' '}
+                  {locale === 'zh' ? 'zh-CN (Chinese)' : 'en-US (English)'}
+                </div>
+                <div>
+                  <span className="text-[var(--secondary-text)]">Time:</span> {new Date().toLocaleTimeString()}
+                </div>
               </div>
             </div>
           ),
-          type: 'output'
-        }
+          type: 'output',
+        },
       ])
       setSearch('')
       return
@@ -247,8 +301,8 @@ export const CommandPalette: React.FC = () => {
           {
             cmd: trimmed,
             content: <div className="text-red-500 font-bold">cd: no such file or directory: {args[1] || ''}</div>,
-            type: 'error'
-          }
+            type: 'error',
+          },
         ])
         setSearch('')
       }
@@ -258,11 +312,15 @@ export const CommandPalette: React.FC = () => {
     if (baseCmd === 'theme') {
       const targetTheme = args[1]
       if (targetTheme && targetTheme in themes) {
-        setTheme(targetTheme as ThemeKey)
+        setTheme(targetTheme)
         setHistory((prev) => [
           ...prev,
           { cmd: trimmed, content: cmdLine, type: 'cmd' },
-          { cmd: trimmed, content: <div>Successfully switched theme to {targetTheme}</div>, type: 'output' }
+          {
+            cmd: trimmed,
+            content: <div>Successfully switched theme to {targetTheme}</div>,
+            type: 'output',
+          },
         ])
         setSearch('')
       } else {
@@ -276,23 +334,22 @@ export const CommandPalette: React.FC = () => {
                 theme: theme not found: {args[1] || ''}. Try `theme dracula`, `theme nord`.
               </div>
             ),
-            type: 'error'
-          }
+            type: 'error',
+          },
         ])
         setSearch('')
       }
       return
     }
 
-    // Default: Command not found
     setHistory((prev) => [
       ...prev,
       { cmd: trimmed, content: cmdLine, type: 'cmd' },
       {
         cmd: trimmed,
         content: <div className="text-red-500">shell: command not found: {baseCmd}. Type 'help' for options.</div>,
-        type: 'error'
-      }
+        type: 'error',
+      },
     ])
     setSearch('')
   }
@@ -342,7 +399,6 @@ export const CommandPalette: React.FC = () => {
           </div>
 
           <Command.List className="max-h-[380px] overflow-y-auto p-2 scrollbar-none">
-            {/* Interactive Shell Output logs (only in terminalMode) */}
             {terminalMode && history.length > 0 && (
               <div className="px-4 py-2 flex flex-col gap-2 font-mono text-xs border-b border-[var(--border-color)]/40 max-h-[200px] overflow-y-auto">
                 {history.map((log, index) => (
@@ -358,9 +414,7 @@ export const CommandPalette: React.FC = () => {
               </div>
             )}
 
-            <Command.Empty className="px-4 py-8 text-center text-sm text-zinc-500">
-              No results found.
-            </Command.Empty>
+            <Command.Empty className="px-4 py-8 text-center text-sm text-zinc-500">No results found.</Command.Empty>
 
             {!terminalMode && (
               <>
@@ -368,72 +422,20 @@ export const CommandPalette: React.FC = () => {
                   className="px-2 py-1.5 text-[10px] font-bold text-[var(--secondary-text)] uppercase tracking-widest"
                   heading="Navigation"
                 >
-                  <Command.Item
-                    className="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-[var(--text-color)] aria-selected:bg-[var(--accent-color)] aria-selected:text-[var(--bg-color)] cursor-pointer transition-colors"
-                    onSelect={() =>
-                      runCommand(() => {
-                        void navigate({ to: '/' })
-                      })
-                    }
-                  >
-                    <Home className="w-4 h-4" />
-                    <span>{t('nav.home')}</span>
-                  </Command.Item>
-                  <Command.Item
-                    className="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-[var(--text-color)] aria-selected:bg-[var(--accent-color)] aria-selected:text-[var(--bg-color)] cursor-pointer transition-colors"
-                    onSelect={() =>
-                      runCommand(() => {
-                        void navigate({ to: '/projects' })
-                      })
-                    }
-                  >
-                    <FolderCode className="w-4 h-4" />
-                    <span>{t('nav.projects')}</span>
-                  </Command.Item>
-                  <Command.Item
-                    className="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-[var(--text-color)] aria-selected:bg-[var(--accent-color)] aria-selected:text-[var(--bg-color)] cursor-pointer transition-colors"
-                    onSelect={() =>
-                      runCommand(() => {
-                        void navigate({ to: '/publications' })
-                      })
-                    }
-                  >
-                    <FileText className="w-4 h-4" />
-                    <span>{t('nav.publications')}</span>
-                  </Command.Item>
-                  <Command.Item
-                    className="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-[var(--text-color)] aria-selected:bg-[var(--accent-color)] aria-selected:text-[var(--bg-color)] cursor-pointer transition-colors"
-                    onSelect={() =>
-                      runCommand(() => {
-                        void navigate({ to: '/experience' })
-                      })
-                    }
-                  >
-                    <Milestone className="w-4 h-4" />
-                    <span>{t('nav.experience')}</span>
-                  </Command.Item>
-                  <Command.Item
-                    className="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-[var(--text-color)] aria-selected:bg-[var(--accent-color)] aria-selected:text-[var(--bg-color)] cursor-pointer transition-colors"
-                    onSelect={() =>
-                      runCommand(() => {
-                        void navigate({ to: '/articles' })
-                      })
-                    }
-                  >
-                    <BookOpen className="w-4 h-4" />
-                    <span>{t('nav.articles')}</span>
-                  </Command.Item>
-                  <Command.Item
-                    className="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-[var(--text-color)] aria-selected:bg-[var(--accent-color)] aria-selected:text-[var(--bg-color)] cursor-pointer transition-colors"
-                    onSelect={() =>
-                      runCommand(() => {
-                        void navigate({ to: '/about' })
-                      })
-                    }
-                  >
-                    <User className="w-4 h-4" />
-                    <span>{t('nav.about')}</span>
-                  </Command.Item>
+                  {NAV_ITEMS.map(({ icon: Icon, key, to }) => (
+                    <Command.Item
+                      className="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-[var(--text-color)] aria-selected:bg-[var(--accent-color)] aria-selected:text-[var(--bg-color)] cursor-pointer transition-colors"
+                      key={to}
+                      onSelect={() =>
+                        runCommand(() => {
+                          void navigate({ to })
+                        })
+                      }
+                    >
+                      <Icon className="w-4 h-4" />
+                      <span>{t(key)}</span>
+                    </Command.Item>
+                  ))}
                 </Command.Group>
 
                 <Command.Separator className="h-px bg-[var(--border-color)] my-2" />
@@ -456,12 +458,9 @@ export const CommandPalette: React.FC = () => {
                         <Command.Item
                           className="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-[var(--text-color)] aria-selected:bg-[var(--accent-color)] aria-selected:text-[var(--bg-color)] cursor-pointer transition-colors"
                           key={id}
-                          onSelect={() => runCommand(() => setTheme(id as ThemeKey))}
+                          onSelect={() => runCommand(() => setTheme(id))}
                         >
-                          <Palette
-                            className="w-4 h-4"
-                            style={{ color: themeItem.terminal.colors(true).prompt }}
-                          />
+                          <Palette className="w-4 h-4" style={{ color: themeItem.terminal.colors(true).prompt }} />
                           <span>{themeItem.name}</span>
                         </Command.Item>
                       ))}
@@ -477,7 +476,7 @@ export const CommandPalette: React.FC = () => {
                 >
                   <Command.Item
                     className="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-[var(--text-color)] aria-selected:bg-[var(--accent-color)] aria-selected:text-[var(--bg-color)] cursor-pointer transition-colors"
-                    onSelect={() => runCommand(() => setLocale(locale === 'en' ? 'zh' : 'en'))}
+                    onSelect={() => runCommand(() => void setLocale(locale === 'en' ? 'zh' : 'en'))}
                   >
                     <Languages className="w-4 h-4" />
                     <span>Switch to {locale === 'en' ? 'Chinese' : 'English'}</span>
@@ -490,16 +489,11 @@ export const CommandPalette: React.FC = () => {
           <div className="border-t border-[var(--border-color)] px-4 py-2 flex items-center justify-between text-[10px] text-[var(--secondary-text)]">
             <div className="flex items-center gap-4">
               <span className="flex items-center gap-1">
-                <kbd className="px-1 rounded border border-[var(--border-color)] bg-[var(--hover-color)]">
-                  ↑↓
-                </kbd>{' '}
+                <kbd className="px-1 rounded border border-[var(--border-color)] bg-[var(--hover-color)]">↑↓</kbd>{' '}
                 Navigate
               </span>
               <span className="flex items-center gap-1">
-                <kbd className="px-1 rounded border border-[var(--border-color)] bg-[var(--hover-color)]">
-                  ↵
-                </kbd>{' '}
-                Select
+                <kbd className="px-1 rounded border border-[var(--border-color)] bg-[var(--hover-color)]">↵</kbd> Select
               </span>
             </div>
             <div className="flex items-center gap-2">

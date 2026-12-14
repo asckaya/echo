@@ -15,7 +15,7 @@ This document tracks project-specific constraints and patterns to ensure consist
 - **Data Fetching**: **TanStack Query v5** (`@tanstack/react-query`) for all async data. Use `useQuery` with `staleTime` and explicit types.
 - **UI Components**: **Shadcn UI** (Radix-based) + **Lucide React** for icons.
 - **Styling**: **Tailwind CSS v4** (CSS-driven configuration) + Vanilla CSS Variables.
-- **Animation**: **Motion v12+** (`framer-motion`). Prefer `useAnimate` for complex sequences and spring-based transitions for tactile feedback.
+- **Animation**: **Motion v15** (`motion/react`), loaded through `LazyMotion` + `m` (never `motion.*`). Prefer `useAnimate` for sequences, springs for tactile feedback.
 - **`mcp-server/`**: Standalone Node.js MCP server providing academic management tools.
 
 ### The Data Pipeline (Reactive Content)
@@ -25,9 +25,8 @@ Strict **Content-First** architecture:
 1. **Source**: `content/` contains JSON/MDX files.
    - Root files = English.
    - `content/zh/` = Chinese counterparts (mirrored structure).
-2. **Aggregation**: `src/data/index.ts` uses `import.meta.glob` (eager) to load all content at build time. Zod schemas in `src/schemas/index.ts` validate every file — **throws on mismatch**, no silent fallback.
-3. **Consumption**: Components **MUST ONLY** access site/content data via the `getLocalizedData` helper or `useLocalizedData` hook.
-   - Never import `siteConfig` or static data directly into components.
+2. **Aggregation**: `src/data/index.ts` imports JSON/MDX statically, validates with the Zod schemas in `src/schemas/index.ts` (`parse()` **throws** on mismatch), and builds one cached bundle per locale.
+3. **Consumption**: Components **MUST ONLY** read content via `useLocalizedData()` (pages/sections) or `getLocalizedData(lang)` (non-React code). There is no `site.config.ts` any more.
 
 ---
 
@@ -35,16 +34,20 @@ Strict **Content-First** architecture:
 
 ### 1. Custom Theme Engine
 
-Themes (Nord, Catppuccin, etc.) are defined in `src/themes/`.
+Three files, no per-theme modules:
 
-- **Variable-Driven**: Components use Tailwind color tokens (e.g., `bg-primary`) mapped to CSS variables in `index.css`.
-- **`ThemeInjector`**: Injects color-scheme-specific variables into `:root` based on active theme and `colorMode`.
-- **Switching themes**: Managed via `ThemeContext` using the View Transitions API for a circular ripple effect.
+- `src/themes/engine.ts` — `buildTheme(spec)` derives the full `Theme` (terminal palette, CSS vars, badges, category colours) from one declarative spec.
+- `src/themes/palettes.ts` — the 11 themes as data (`colors` tuple in `TERMINAL_KEYS` order + overrides).
+- `src/themes/registry.ts` / `store.ts` / `index.ts` — built themes, persisted zustand state (`applyTheme`, `applyThemeVars`), public hooks.
+- **Variable-Driven**: terminal colours are exposed as `--t-*` CSS vars, mapped to Tailwind tokens (`--color-t-command` → `text-t-command`). Prefer these tokens; avoid re-introducing inline `style={{ color }}`.
+- **`ThemeInjector`**: writes the active theme's variables to `:root`.
+- **Switching themes**: `setTheme` in the store with a View Transitions ripple.
 
 ### 2. Terminal Aesthetics
 
 - **Typography**: Primary font is `Maple Mono` (monospaced) with CN support.
-- **Visual Atoms**: CRT scanlines overlay (`body::before` in `index.css`), RGB light bars, prompt syntax prefix (`username@projects:~$`).
+- **Visual Atoms**: CRT scanlines overlay (`body::before` in `index.css`), RGB light bars (`RainbowBar` paints through `OffscreenCanvas` inside a worker), prompt syntax prefix (`username@projects:~$`).
+- **Shared chrome**: every terminal page reuses `ui/TerminalParts.tsx` (`TerminalTitle`, `TouchBarSummary`, `FilterSelect`, `StatTile`); long lists go through `ui/VirtualList.tsx` (`renderRow(item, index, attrs)` — spread `attrs` on the row wrapper). Add new chrome there, not per page.
 - **Transitions**: Theme switching uses circular ripple transitions via `::view-transition`.
 
 ---
@@ -77,6 +80,9 @@ The project uses **ESLint 10** with `typescript-eslint` strict type-checked rule
 
 - **Tailwind-First**: Use Tailwind responsive prefixes (`md:`, `lg:`, etc.). Avoid JS-based breakpoints.
 - **Purity**: Hooks and components must be pure. Impure calls (`Date.now()`, `Math.random()`) inside component bodies are banned.
+- **Ticking values**: never re-render on a timer. Write to a ref's `textContent` (see `ui/Clock.tsx`, `TerminalStatusBar`) or to a canvas (see `ui/RainbowBar.tsx`).
+- **Filtering**: search input state stays immediate; derive filtered lists from `useDeferredValue(query)` so typing never blocks on list work.
+- **Profiling**: `?perf` shows FPS / long tasks / Core Web Vitals, `?scan` enables react-scan. Both are dev-only (`src/dev/perf.ts`).
 
 ### Localization (i18n)
 
@@ -104,4 +110,4 @@ The project uses **ESLint 10** with `typescript-eslint` strict type-checked rule
 
 ---
 
-_Last Updated: 2026-04-19_
+_Last Updated: 2026-12-13_

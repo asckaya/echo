@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
-import { m, useReducedMotion } from 'framer-motion'
+import { m, useReducedMotion } from 'motion/react'
 import { memo, useEffect, useState } from 'react'
 
-import type { HeroSlotProps } from '@/templates/slots'
+import type { Research } from '@/types'
 
 import { HeroAffiliations } from '@/components/sections/HeroAffiliations'
 import DynamicIcon from '@/components/ui/DynamicIcon'
@@ -23,6 +23,14 @@ import { withBase } from '@/utils/asset'
 const MotionBox = m.div
 const MotionHeading = m.h1
 const MotionSpan = m.span
+
+export interface HeroSectionProps {
+  avatar: string
+  education?: { course: string; detail?: string; institution: string; year: string }[]
+  educationLogos?: Record<string, string>
+  research?: Research['currentResearch']
+  researchLogos?: Record<string, string>
+}
 
 interface GitHubUser {
   followers: number
@@ -48,11 +56,7 @@ function HeroSubtitle({ subtitles }: { subtitles: string[] }) {
   if (subtitles.length === 0) return null
 
   return (
-    <div
-      className="grid w-full grid-cols-[minmax(0,1fr)] text-sm leading-6 md:text-base"
-      id="profile-subtitle"
-    >
-      {/* Overlap the rows so line wraps contribute to the shared height. */}
+    <div className="grid w-full grid-cols-[minmax(0,1fr)] text-sm leading-6 md:text-base" id="profile-subtitle">
       {(rotate ? subtitles : subtitles.slice(0, 1)).map((subtitle, position) => {
         const active = position === activeIndex
 
@@ -83,10 +87,7 @@ function HeroSubtitle({ subtitles }: { subtitles: string[] }) {
               </MotionSpan>
               <span
                 aria-hidden="true"
-                className={cn(
-                  'h-4 w-1.5 shrink-0 bg-cyan-400',
-                  active && 'motion-safe:animate-blink',
-                )}
+                className={cn('h-4 w-1.5 shrink-0 bg-cyan-400', active && 'motion-safe:animate-blink')}
               />
             </span>
           </div>
@@ -97,13 +98,7 @@ function HeroSubtitle({ subtitles }: { subtitles: string[] }) {
 }
 
 const HeroSection = memo(
-  ({
-    avatar,
-    education = [],
-    educationLogos = {},
-    research = [],
-    researchLogos = {},
-  }: HeroSlotProps) => {
+  ({ avatar, education = [], educationLogos = {}, research = [], researchLogos = {} }: HeroSectionProps) => {
     const { about, heroSocialIcons, siteConfig, siteOwner } = useLocalizedData()
     const { t } = useT()
     const reduceMotion = useReducedMotion()
@@ -207,7 +202,6 @@ const HeroSection = memo(
 
               <TerminalDivider className="my-2" />
 
-              {/* Welcome + contact */}
               <div className="flex flex-col lg:flex-row items-center gap-4 w-full">
                 <div className="flex items-start gap-2 flex-1">
                   <span className="text-cyan-400 font-bold text-xs mt-0.5">{'>'}</span>
@@ -241,7 +235,6 @@ const HeroSection = memo(
                 transition={{ duration: 0.5 }}
               >
                 <div className="relative group">
-                  {/* Animated glow behind avatar */}
                   <div
                     className="absolute -inset-1 rounded-2xl blur opacity-20 group-hover:opacity-40 transition duration-1000 group-hover:duration-200 motion-safe:animate-pulse"
                     style={{ backgroundColor: 'var(--accent-color)' }}
@@ -254,7 +247,6 @@ const HeroSection = memo(
                 </div>
               </MotionBox>
 
-              {/* Social icons row below avatar */}
               <div className="order-3 flex items-center justify-center gap-2 lg:order-none">
                 {heroSocialIcons
                   .filter((item) => item.href)

@@ -44,17 +44,9 @@ const TalksSection: React.FC = () => {
           {talks.map((talk, i) => {
             const meta = typeLabels[talk.type ?? 'other'] ?? typeLabels.other
             return (
-              <div
-                className="flex items-start gap-3 border-b py-2.5"
-                key={i}
-                style={{ borderColor: tc.border }}
-              >
+              <div className="flex items-start gap-3 border-b py-2.5" key={i} style={{ borderColor: tc.border }}>
                 <div className="flex-shrink-0 mt-[2px]">
-                  <DynamicIcon
-                    className="h-3.5 w-3.5"
-                    name={meta.icon}
-                    style={{ color: meta.color }}
-                  />
+                  <DynamicIcon className="h-3.5 w-3.5" name={meta.icon} style={{ color: meta.color }} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <h4 className="text-xs font-medium leading-short" style={{ color: tc.title }}>
@@ -95,10 +87,7 @@ const TalksSection: React.FC = () => {
                     </div>
                   )}
                 </div>
-                <span
-                  className="flex-shrink-0 font-mono text-[10px] whitespace-nowrap"
-                  style={{ color: tc.muted }}
-                >
+                <span className="flex-shrink-0 font-mono text-[10px] whitespace-nowrap" style={{ color: tc.muted }}>
                   {talk.date}
                 </span>
               </div>

@@ -5,10 +5,7 @@ declare module '@/paraglide/runtime' {
   export function getLocale(): AvailableLanguageTag
   export function getTextDirection(locale?: AvailableLanguageTag): 'ltr' | 'rtl'
   export function isLocale(locale: unknown): locale is AvailableLanguageTag
-  export function setLocale(
-    locale: AvailableLanguageTag,
-    options?: { reload?: boolean },
-  ): Promise<void> | void
+  export function setLocale(locale: AvailableLanguageTag, options?: { reload?: boolean }): Promise<void> | void
   export function toLocale(locale: unknown): AvailableLanguageTag | undefined
 }
 
