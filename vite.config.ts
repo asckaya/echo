@@ -14,6 +14,7 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 import contentImages from './plugins/vite-plugin-content-images'
+import { preloadFonts } from './plugins/vite-plugin-preload-fonts'
 import { rss } from './plugins/vite-plugin-rss'
 
 let env: Record<string, string> = {}
@@ -119,6 +120,7 @@ export default defineConfig({
       routesDirectory: './src/routes',
     }),
     contentImages(),
+    preloadFonts(),
     rss(),
     VitePWA({
       manifest: {
