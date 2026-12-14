@@ -5,9 +5,11 @@ import ReactDOM from 'react-dom/client'
 
 import NotFound from './components/pages/NotFound'
 import { RouteError } from './components/pages/RouteError'
-import { ColorModeProvider } from './providers/ColorModeProvider'
+import { activateLocale, loadLocale } from './data'
 import './styles/index.css'
 import './utils/icons'
+import { getLocale } from './paraglide/runtime'
+import { ColorModeProvider } from './providers/ColorModeProvider'
 import { routeTree } from './routeTree.gen'
 
 const router = createRouter({
@@ -40,14 +42,18 @@ if (import.meta.env.DEV) void import('@/dev/perf')
 const queryClient = new QueryClient()
 
 const rootElement = document.getElementById('root')
+
 if (rootElement) {
-  ReactDOM.createRoot(rootElement).render(
-    <React.StrictMode>
-      <QueryClientProvider client={queryClient}>
-        <ColorModeProvider>
-          <RouterProvider router={router} />
-        </ColorModeProvider>
-      </QueryClientProvider>
-    </React.StrictMode>,
-  )
+  void loadLocale(getLocale()).then((bundle) => {
+    activateLocale(bundle)
+    ReactDOM.createRoot(rootElement).render(
+      <React.StrictMode>
+        <QueryClientProvider client={queryClient}>
+          <ColorModeProvider>
+            <RouterProvider router={router} />
+          </ColorModeProvider>
+        </QueryClientProvider>
+      </React.StrictMode>,
+    )
+  })
 }

@@ -17,7 +17,7 @@ Project constraints and patterns for AI agent sessions. Keep this file current w
 ### Data pipeline
 
 1. **Source**: `content/` JSON/MDX (root = English, `content/zh/` = Chinese mirror).
-2. **Aggregation**: `src/data/index.ts` imports content statically, validates every file with the Zod schemas in `src/schemas/index.ts` (`parse()` **throws** on mismatch) and builds one cached bundle per locale.
+2. **Aggregation**: `src/data/{en,zh}.ts` import one locale's content, `src/data/assemble.ts` validates it with the Zod schemas in `src/schemas/index.ts` (`parse()` **throws** on mismatch). English ships in the main chunk; Chinese is a lazy chunk resolved in `main.tsx` before the first render (`activateLocale`).
 3. **Consumption**: components read content **only** through `useLocalizedData()`; non-React code uses `getLocalizedData(lang)`. There is no `site.config.ts`.
 
 ---
