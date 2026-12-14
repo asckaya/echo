@@ -11,6 +11,7 @@ import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import remarkMdxFrontmatter from 'remark-mdx-frontmatter'
 import { defineConfig } from 'vite'
+import { VitePWA } from 'vite-plugin-pwa'
 
 import contentImages from './plugins/vite-plugin-content-images'
 import { rss } from './plugins/vite-plugin-rss'
@@ -119,6 +120,26 @@ export default defineConfig({
     }),
     contentImages(),
     rss(),
+    VitePWA({
+      manifest: {
+        background_color: '#11111b',
+        icons: [
+          { sizes: '192x192', src: 'icon.png', type: 'image/png' },
+          { sizes: '512x512', src: 'social-preview.png', type: 'image/png' },
+        ],
+        name: 'Echo',
+        scope: '.',
+        short_name: 'Echo',
+        start_url: '.',
+        theme_color: '#11111b',
+      },
+      registerType: 'autoUpdate',
+      workbox: {
+        globPatterns: ['**/*.{css,html,ico,js,png,svg,woff2,xml}'],
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        navigateFallback: 'index.html',
+      },
+    }),
     {
       configResolved(config) {
         env = config.env
