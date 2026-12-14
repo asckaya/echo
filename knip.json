@@ -9,8 +9,9 @@
   ],
   "ignore": [],
   "ignoreDependencies": [
-    "tailwindcss",
-    "tailwind-animations"
+    "@iconify-json/*",
+    "tailwind-animations",
+    "tailwindcss"
   ],
   "ignoreExportsUsedInFile": true,
   "ignoreIssues": {

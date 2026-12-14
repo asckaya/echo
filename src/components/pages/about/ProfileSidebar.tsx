@@ -41,8 +41,11 @@ export const ProfileSidebar: React.FC = () => {
             <img
               alt={siteOwner.name.full}
               className="rounded-xl object-cover h-24 w-24 md:h-28 md:w-28 lg:h-32 lg:w-32"
+              decoding="async"
+              height={128}
               src={withBase(siteConfig.avatar ? `images/${siteConfig.avatar}` : 'images/avatar.png')}
               style={{ border: `2px solid ${tc.avatarBorder}` }}
+              width={128}
             />
           </MotionHover>
           <div className="flex flex-col items-center gap-1">

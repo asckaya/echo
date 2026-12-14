@@ -13,6 +13,9 @@ import remarkMdxFrontmatter from 'remark-mdx-frontmatter'
 import { defineConfig } from 'vite'
 
 import contentImages from './plugins/vite-plugin-content-images'
+import { rss } from './plugins/vite-plugin-rss'
+
+let env: Record<string, string> = {}
 
 const mdxPlugin = mdx({
   rehypePlugins: [rehypeKatex],
@@ -115,6 +118,25 @@ export default defineConfig({
       routesDirectory: './src/routes',
     }),
     contentImages(),
+    rss(),
+    {
+      configResolved(config) {
+        env = config.env
+      },
+      name: 'html-env-defaults',
+      transformIndexHtml: {
+        handler(html) {
+          const defaults: Record<string, string> = {
+            VITE_SITE_AUTHOR: 'Echo',
+            VITE_SITE_DESCRIPTION: 'Terminal-style personal portfolio: publications, projects, writing.',
+            VITE_SITE_TITLE: 'Echo',
+            VITE_SITE_URL: 'https://asckaya.github.io/echo/',
+          }
+          return html.replace(/__(SITE_[A-Z]+)__/g, (_match, key: string) => env[`VITE_${key}`] ?? defaults[`VITE_${key}`])
+        },
+        order: 'pre',
+      },
+    },
     {
       closeBundle() {
         const outDir = resolve(__dirname, 'dist')

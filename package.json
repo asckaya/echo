@@ -15,7 +15,10 @@
     "validate": "node scripts/validate.mjs",
     "validate:deep": "node scripts/schema-check.mjs",
     "setup": "node scripts/setup.mjs",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "icons": "node scripts/gen-icons.mjs"
   },
   "prettier": {
     "semi": false,
@@ -61,6 +64,12 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@iconify-json/fa6-brands": "^1.2.6",
+    "@iconify-json/fa6-solid": "^1.2.4",
+    "@iconify-json/lucide": "^1.2.166",
+    "@iconify-json/mdi": "^1.2.3",
+    "@iconify-json/simple-icons": "^1.2.107",
+    "@iconify/types": "^2.0.0",
     "@inlang/paraglide-js": "^2.16.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
@@ -79,7 +88,8 @@
     "tailwindcss": "4.3.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.58.2",
-    "vite": "^8.0.8"
+    "vite": "^8.0.8",
+    "vitest": "^5.1.2"
   },
   "lint-staged": {
     "*.{js,ts,tsx}": [

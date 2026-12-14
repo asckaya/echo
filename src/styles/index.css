@@ -1,6 +1,32 @@
-@import url('https://cdn.jsdelivr.net/npm/@fontsource/maple-mono@5.1.0/index.css');
-@import url('https://cdn.jsdelivr.net/npm/@chinese-fonts/maple-mono-cn/dist/MapleMono-CN-Regular/result.css');
-@import url('https://cdn.jsdelivr.net/npm/@chinese-fonts/maple-mono-cn/dist/MapleMono-CN-Bold/result.css');
+/* Maple Mono CN, subset to the glyphs the site uses (public/fonts, OFL). */
+@font-face {
+  font-family: 'Maple Mono CN';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('../assets/fonts/maple-mono-cn-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Maple Mono CN';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('../assets/fonts/maple-mono-cn-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Maple Mono CN';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('../assets/fonts/maple-mono-cn-SemiBold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Maple Mono CN';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('../assets/fonts/maple-mono-cn-Bold.woff2') format('woff2');
+}
 @import 'tailwindcss';
 @import 'tailwind-animations';
 
@@ -9,8 +35,8 @@
 @variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: 'Maple Mono CN', 'Maple Mono', monospace;
-  --font-mono: 'Maple Mono CN', 'Maple Mono', monospace;
+  --font-sans: 'Maple Mono CN', ui-monospace, monospace;
+  --font-mono: 'Maple Mono CN', ui-monospace, monospace;
 
   /* Color mapping from CSS Variables (ThemeInjector) */
   --color-background: var(--bg-color);

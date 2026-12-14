@@ -242,7 +242,11 @@ const HeroSection = memo(
                   <img
                     alt={siteOwner.name.display}
                     className="relative size-28 rounded-2xl border-2 border-border object-cover shadow-inner sm:size-36 lg:size-[260px]"
+                    decoding="async"
+                    fetchPriority="high"
+                    height={260}
                     src={withBase(`images/${avatar}`)}
+                    width={260}
                   />
                 </div>
               </MotionBox>

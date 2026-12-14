@@ -2,13 +2,34 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
     <link rel="icon" type="image/svg+xml" href="/logo-icon.svg" />
     <link rel="icon" type="image/png" href="/icon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-    <meta name="description" content="Personal portfolio built with Terminal Portfolio Template" />
-    <title>%VITE_SITE_TITLE%</title>
+    <title>__SITE_TITLE__</title>
+    <meta name="description" content="__SITE_DESCRIPTION__" />
+    <link rel="canonical" href="__SITE_URL__" />
+    <link rel="alternate" type="application/rss+xml" href="/rss.xml" title="Echo" />
+    <meta property="og:site_name" content="__SITE_TITLE__" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="__SITE_URL__" />
+    <meta property="og:title" content="__SITE_TITLE__" />
+    <meta property="og:description" content="__SITE_DESCRIPTION__" />
+    <meta property="og:image" content="__SITE_URL__social-preview.png" />
+    <meta property="og:image:alt" content="__SITE_TITLE__" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="__SITE_TITLE__" />
+    <meta name="twitter:description" content="__SITE_DESCRIPTION__" />
+    <meta name="twitter:image" content="__SITE_URL__social-preview.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "__SITE_AUTHOR__",
+        "url": "__SITE_URL__",
+        "image": "__SITE_URL__social-preview.png"
+      }
+    </script>
     <!-- Google Analytics — set VITE_GA_ID in .env to enable -->
     <script>
       ;(function () {
