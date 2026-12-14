@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { TerminalShell } from '@/components/ui/TerminalShell'
 import { useLocalizedData } from '@/hooks/useLocalizedData'
@@ -10,7 +10,7 @@ const PAUSE_AFTER_DELETE = 450
 
 type TypePhase = 'deleting' | 'pausing' | 'typing' | 'waiting'
 
-export const TerminalTypewriter: React.FC = () => {
+export const TerminalTypewriter = () => {
   const { about, siteOwner } = useLocalizedData()
   const phrases = useMemo(() => siteOwner.rotatingSubtitles, [siteOwner.rotatingSubtitles])
   const username = siteOwner.terminalUsername

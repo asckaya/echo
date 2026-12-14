@@ -1,5 +1,5 @@
 import { Link, useRouter } from '@tanstack/react-router'
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { MotionHover } from '@/components/animations/MotionList'
 import { useColorMode } from '@/hooks/useColorMode'
@@ -19,7 +19,7 @@ const ASCII_404 = `
     |_|  \\___/    |_|
 `
 
-const NotFound: React.FC = () => {
+const NotFound = () => {
   const { t } = useT()
   const router = useRouter()
   const { colorMode } = useColorMode()

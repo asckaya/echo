@@ -26,7 +26,7 @@ const itemVariants: Variants = {
 
 const VIEWPORT = { margin: '-50px', once: true } as const
 
-export const MotionList: React.FC<MotionListProps> = ({ children, initialDelay = 0, staggerDelay = 0.1 }) => {
+export const MotionList = ({ children, initialDelay = 0, staggerDelay = 0.1 }: MotionListProps) => {
   const items = React.Children.toArray(children)
 
   return (
@@ -52,7 +52,7 @@ export const MotionList: React.FC<MotionListProps> = ({ children, initialDelay =
 
 const BOX_VIEWPORT = { once: true } as const
 
-export const MotionBox: React.FC<{ children: ReactNode; delay?: number }> = ({ children, delay = 0 }) => {
+export const MotionBox = ({ children, delay = 0 }: { children: ReactNode; delay?: number }) => {
   const transition = useMemo(() => ({ damping: 15, delay, stiffness: 100, type: 'spring' as const }), [delay])
 
   return (
@@ -72,7 +72,7 @@ const HOVER_SCALE = { scale: 1.05, translateY: -2 } as const
 const TAP_SCALE = { scale: 0.95 } as const
 const HOVER_STYLE = { display: 'inline-block' } as const
 
-export const MotionHover: React.FC<{ children: ReactNode; className?: string }> = ({ children, className }) => {
+export const MotionHover = ({ children, className }: { children: ReactNode; className?: string }) => {
   return (
     <m.div
       className={className}

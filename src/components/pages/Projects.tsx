@@ -62,14 +62,20 @@ const getYear = (v?: string) => {
   return Number.isNaN(d.getTime()) ? 'Unknown' : d.getFullYear().toString()
 }
 
-const FlowNode: React.FC<{
+const FlowNode = ({
+  ct,
+  isDark,
+  item,
+  onImageClick,
+  tc,
+}: {
   ct: CatTheme
   isDark: boolean
   isLast: boolean
   item: TP
   onImageClick: (src: string, alt: string) => void
   tc: TerminalColors
-}> = ({ ct, isDark, item, onImageClick, tc }) => {
+}) => {
   const locale = getLocale()
   const { t } = useT()
   const [expanded, setExpanded] = useState(false)
@@ -274,7 +280,7 @@ const FlowNode: React.FC<{
   )
 }
 
-const Projects: React.FC = () => {
+const Projects = () => {
   const { colorMode } = useColorMode()
   const isDark = colorMode === 'dark'
   const { t } = useT()

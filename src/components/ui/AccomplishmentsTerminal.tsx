@@ -107,7 +107,7 @@ const AwardRow = React.memo(function AwardRow({ award }: { award: Award }) {
   return content
 })
 
-const AccomplishmentsTerminal: React.FC = () => {
+const AccomplishmentsTerminal = () => {
   const { awards } = useLocalizedData()
 
   return (

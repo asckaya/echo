@@ -1,7 +1,7 @@
 import { useColorMode } from '@/hooks/useColorMode'
 import { useLocalizedData } from '@/hooks/useLocalizedData'
 
-const MentorshipSection: React.FC = () => {
+const MentorshipSection = () => {
   const { about } = useLocalizedData()
   const { colorMode } = useColorMode()
   const isDark = colorMode === 'dark'

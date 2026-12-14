@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import { useMemo } from 'react'
 
 import type { ExperienceEntry, JourneyPhase } from '@/types'
 
@@ -29,7 +29,7 @@ interface JourneySectionProps {
   filterEducation?: boolean
 }
 
-const JourneySection: React.FC<JourneySectionProps> = ({ filterEducation = false }) => {
+const JourneySection = ({ filterEducation = false }: JourneySectionProps) => {
   const { t } = useT()
   const { experienceTimeline } = useLocalizedData()
   const { colorMode } = useColorMode()

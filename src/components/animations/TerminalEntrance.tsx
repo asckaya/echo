@@ -12,7 +12,7 @@ interface TerminalEntranceProps {
 let lastEntranceTime = 0
 const ANIMATION_COOLDOWN_MS = 10000 // 10 seconds
 
-export const TerminalEntrance: React.FC<TerminalEntranceProps> = ({ children, path = '~' }) => {
+export const TerminalEntrance = ({ children, path = '~' }: TerminalEntranceProps) => {
   const { siteOwner } = useLocalizedData()
   const prefersReducedMotion = useReducedMotion()
   const [shouldSkip] = useState(

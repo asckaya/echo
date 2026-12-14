@@ -1,4 +1,3 @@
-import React from 'react'
 
 import DynamicIcon from '@/components/ui/DynamicIcon'
 import { useColorMode } from '@/hooks/useColorMode'
@@ -6,7 +5,7 @@ import { useLocalizedData } from '@/hooks/useLocalizedData'
 
 type SkillItem = string | { category?: string; icon?: string; name: string }
 
-const SkillsSection: React.FC = () => {
+const SkillsSection = () => {
   const { siteOwner } = useLocalizedData()
   const skills = siteOwner.skills as SkillItem[]
   const { colorMode } = useColorMode()

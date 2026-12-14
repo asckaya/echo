@@ -1,6 +1,5 @@
 import { Link, useParams } from '@tanstack/react-router'
 import { Calendar, ChevronLeft, Folder, Tag } from 'lucide-react'
-import React from 'react'
 
 import { TerminalEntrance } from '@/components/animations/TerminalEntrance'
 import { Badge } from '@/components/ui/badge'
@@ -18,7 +17,7 @@ const fmtDate = (v?: string) => {
   return d.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
-export const PostPage: React.FC = () => {
+export const PostPage = () => {
   const { postId } = useParams({ from: '/articles/$postId' })
   const { colorMode } = useColorMode()
   const isDark = colorMode === 'dark'

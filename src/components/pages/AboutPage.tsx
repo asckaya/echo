@@ -1,4 +1,3 @@
-import React from 'react'
 
 import { MotionBox } from '@/components/animations/MotionList'
 import { TerminalEntrance } from '@/components/animations/TerminalEntrance'
@@ -8,7 +7,7 @@ import { AboutPageHeader } from './about/AboutPageHeader'
 import { ProfileSidebar } from './about/ProfileSidebar'
 import { TerminalTypewriter } from './about/TerminalTypewriter'
 
-const AboutPage: React.FC = () => {
+const AboutPage = () => {
   return (
     <TerminalEntrance path="about">
       <div className="py-4 md:py-6 lg:py-8 w-full">

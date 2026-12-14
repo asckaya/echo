@@ -1,6 +1,6 @@
 import { Icon } from '@iconify/react'
 import { Link } from '@tanstack/react-router'
-import React, { useDeferredValue, useMemo, useState } from 'react'
+import { useDeferredValue, useMemo, useState } from 'react'
 
 import type { ProjectItem } from '@/types'
 
@@ -51,7 +51,7 @@ const getArticleType = (tags?: string[]): null | string => {
   return found ?? null
 }
 
-const Articles: React.FC = () => {
+const Articles = () => {
   const { colorMode } = useColorMode()
   const isDark = colorMode === 'dark'
   const { t } = useT()

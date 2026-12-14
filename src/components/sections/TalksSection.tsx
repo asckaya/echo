@@ -1,4 +1,3 @@
-import React from 'react'
 
 import DynamicIcon from '@/components/ui/DynamicIcon'
 import { useColorMode } from '@/hooks/useColorMode'
@@ -16,7 +15,7 @@ const typeLabels: Record<string, { color: string; icon: string }> = {
   workshop: { color: 'rgb(96, 165, 250)', icon: 'FaTools' }, // blue-400
 }
 
-const TalksSection: React.FC = () => {
+const TalksSection = () => {
   const { t } = useT()
   const { talks } = useLocalizedData()
   const { colorMode } = useColorMode()

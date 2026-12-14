@@ -53,7 +53,7 @@ const LINK_BADGES = [
   { className: 'bg-purple-500/20 text-purple-400', key: 'projectPage', label: 'PROJ' },
 ] as const
 
-const PublicationsTerminal: React.FC = () => {
+const PublicationsTerminal = () => {
   const { colorMode } = useColorMode()
   const isDark = colorMode === 'dark'
   const { publications, siteOwner } = useLocalizedData()

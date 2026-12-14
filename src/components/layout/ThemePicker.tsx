@@ -1,5 +1,5 @@
 import { Check, Palette } from 'lucide-react'
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { MotionHover } from '@/components/animations/MotionList'
 import { Button } from '@/components/ui/button'
@@ -7,7 +7,7 @@ import { useColorMode } from '@/hooks/useColorMode'
 import { useT } from '@/hooks/useT'
 import { themes, useThemeContext } from '@/themes'
 
-export const ThemePicker: React.FC<{ showLabel?: boolean }> = ({ showLabel }) => {
+export const ThemePicker = ({ showLabel }: { showLabel?: boolean }) => {
   const { activeTheme, currentThemeKey, setTheme } = useThemeContext()
   const { colorMode } = useColorMode()
   const { t } = useT()

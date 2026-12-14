@@ -1,9 +1,8 @@
-import React from 'react'
 
 import { useLocalizedData } from '@/hooks/useLocalizedData'
 import { useT } from '@/hooks/useT'
 
-const BioSection: React.FC = () => {
+const BioSection = () => {
   const { t } = useT()
   const { about } = useLocalizedData()
 

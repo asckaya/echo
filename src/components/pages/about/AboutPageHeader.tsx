@@ -1,11 +1,10 @@
-import React from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import { useColorMode } from '@/hooks/useColorMode'
 import { useLocalizedData } from '@/hooks/useLocalizedData'
 import { useT } from '@/hooks/useT'
 
-export const AboutPageHeader: React.FC = () => {
+export const AboutPageHeader = () => {
   const { t } = useT()
   const { siteOwner } = useLocalizedData()
   const { colorMode } = useColorMode()

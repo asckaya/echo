@@ -47,7 +47,7 @@ const getNavIcon = (path: string) => {
   }
 }
 
-const Navbar: React.FC = () => {
+const Navbar = () => {
   const { colorMode, toggleColorMode } = useColorMode()
   const { isCrtActive, toggleCrt } = useUiStore()
   const [isOpen, setIsOpen] = useState(false)

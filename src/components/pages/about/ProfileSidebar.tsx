@@ -1,4 +1,3 @@
-import React from 'react'
 
 import { MotionHover } from '@/components/animations/MotionList'
 import DynamicIcon from '@/components/ui/DynamicIcon'
@@ -9,7 +8,7 @@ import { useLocalizedData } from '@/hooks/useLocalizedData'
 import { useT } from '@/hooks/useT'
 import { withBase } from '@/utils/asset'
 
-export const ProfileSidebar: React.FC = () => {
+export const ProfileSidebar = () => {
   const { heroSocialIcons, siteConfig, siteOwner } = useLocalizedData()
   const { t } = useT()
   const { colorMode } = useColorMode()

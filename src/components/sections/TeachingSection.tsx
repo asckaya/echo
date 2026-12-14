@@ -1,4 +1,3 @@
-import React from 'react'
 
 import DynamicIcon from '@/components/ui/DynamicIcon'
 import { useColorMode } from '@/hooks/useColorMode'
@@ -13,7 +12,7 @@ const roleIcons: Record<string, string> = {
   ta: 'FaUserGraduate',
 }
 
-const TeachingSection: React.FC = () => {
+const TeachingSection = () => {
   const { t } = useT()
   const { teaching } = useLocalizedData()
   const { colorMode } = useColorMode()

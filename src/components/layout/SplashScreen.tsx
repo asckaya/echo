@@ -1,5 +1,5 @@
 import { AnimatePresence, m } from 'motion/react'
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { useColorMode } from '@/hooks/useColorMode'
 
@@ -29,7 +29,7 @@ interface SplashScreenProps {
   onComplete: () => void
 }
 
-const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
+const SplashScreen = ({ onComplete }: SplashScreenProps) => {
   const [currentLogIndex, setCurrentLogIndex] = useState(0)
   const [showLogo, setShowLogo] = useState(false)
   const [isExiting, setIsExiting] = useState(false)

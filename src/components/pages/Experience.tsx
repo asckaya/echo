@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react'
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import type { RoleType } from '@/types'
 
@@ -65,7 +65,7 @@ const fmtDateFn = (v: string | undefined, presentLabel: string, lang: string) =>
   })
 }
 
-const Experience: React.FC = () => {
+const Experience = () => {
   const { colorMode } = useColorMode()
   const isDark = colorMode === 'dark'
   const locale = getLocale()

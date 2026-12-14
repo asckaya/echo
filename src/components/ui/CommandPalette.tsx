@@ -32,7 +32,7 @@ const NAV_ITEMS = [
   { icon: User, key: 'nav.about', to: '/about' },
 ] as const
 
-export const CommandPalette: React.FC = () => {
+export const CommandPalette = () => {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [history, setHistory] = useState<{ cmd: string; content: React.ReactNode; type: 'cmd' | 'error' | 'output' }[]>(
