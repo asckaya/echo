@@ -1,113 +1,101 @@
 # Agent Notes
 
-## Welcome
-
-This document tracks project-specific constraints and patterns to ensure consistency across AI agent sessions. **Do not commit this file.**
+Project constraints and patterns for AI agent sessions. Keep this file current when architecture moves.
 
 ---
 
-## Repo Shape & Architecture
+## Repo Shape
 
-### Modern Web Stack
+- **Core**: Vite 8 + React 19 (Strict Mode, React Compiler enabled).
+- **Routing**: TanStack Router, file routes in `src/routes/`.
+- **Data fetching**: TanStack Query for the few remote calls (GitHub status). Site content is **not** fetched — it is bundled at build time.
+- **UI**: Shadcn/Radix primitives + Lucide icons. React 19 style: **no `forwardRef`** — take `ref` as a normal prop.
+- **Styling**: Tailwind v4 (CSS-first config) driven by CSS variables.
+- **Animation**: `motion/react` (Motion v15) through `LazyMotion features={domAnimation}` + `m`. Never import `motion.*` inside a lazy tree.
+- **`mcp-server/`**: standalone Node MCP server for academic content management.
 
-- **Core**: **Vite 8** + **React 19** (Strict Mode).
-- **Routing**: **TanStack Router** (`@tanstack/react-router`) with type-safe routing.
-- **Data Fetching**: **TanStack Query v5** (`@tanstack/react-query`) for all async data. Use `useQuery` with `staleTime` and explicit types.
-- **UI Components**: **Shadcn UI** (Radix-based) + **Lucide React** for icons.
-- **Styling**: **Tailwind CSS v4** (CSS-driven configuration) + Vanilla CSS Variables.
-- **Animation**: **Motion v15** (`motion/react`), loaded through `LazyMotion` + `m` (never `motion.*`). Prefer `useAnimate` for sequences, springs for tactile feedback.
-- **`mcp-server/`**: Standalone Node.js MCP server providing academic management tools.
+### Data pipeline
 
-### The Data Pipeline (Reactive Content)
-
-Strict **Content-First** architecture:
-
-1. **Source**: `content/` contains JSON/MDX files.
-   - Root files = English.
-   - `content/zh/` = Chinese counterparts (mirrored structure).
-2. **Aggregation**: `src/data/index.ts` imports JSON/MDX statically, validates with the Zod schemas in `src/schemas/index.ts` (`parse()` **throws** on mismatch), and builds one cached bundle per locale.
-3. **Consumption**: Components **MUST ONLY** read content via `useLocalizedData()` (pages/sections) or `getLocalizedData(lang)` (non-React code). There is no `site.config.ts` any more.
+1. **Source**: `content/` JSON/MDX (root = English, `content/zh/` = Chinese mirror).
+2. **Aggregation**: `src/data/index.ts` imports content statically, validates every file with the Zod schemas in `src/schemas/index.ts` (`parse()` **throws** on mismatch) and builds one cached bundle per locale.
+3. **Consumption**: components read content **only** through `useLocalizedData()`; non-React code uses `getLocalizedData(lang)`. There is no `site.config.ts`.
 
 ---
 
-## Theme & Aesthetic System
-
-### 1. Custom Theme Engine
+## Theme System
 
 Three files, no per-theme modules:
 
-- `src/themes/engine.ts` — `buildTheme(spec)` derives the full `Theme` (terminal palette, CSS vars, badges, category colours) from one declarative spec.
-- `src/themes/palettes.ts` — the 11 themes as data (`colors` tuple in `TERMINAL_KEYS` order + overrides).
-- `src/themes/registry.ts` / `store.ts` / `index.ts` — built themes, persisted zustand state (`applyTheme`, `applyThemeVars`), public hooks.
-- **Variable-Driven**: terminal colours are exposed as `--t-*` CSS vars, mapped to Tailwind tokens (`--color-t-command` → `text-t-command`). Prefer these tokens; avoid re-introducing inline `style={{ color }}`.
-- **`ThemeInjector`**: writes the active theme's variables to `:root`.
-- **Switching themes**: `setTheme` in the store with a View Transitions ripple.
+- `themes/engine.ts` — `buildTheme(spec)` derives the whole `Theme` (terminal palette, CSS vars, badges, category colours).
+- `themes/palettes.ts` — the 11 themes as data (`colors` tuple in `TERMINAL_KEYS` order + overrides).
+- `themes/registry.ts` / `store.ts` / `index.ts` — built themes, persisted zustand state (`applyTheme`, `applyThemeVars`), public hooks.
 
-### 2. Terminal Aesthetics
+Rules:
 
-- **Typography**: Primary font is `Maple Mono` (monospaced) with CN support.
-- **Visual Atoms**: CRT scanlines overlay (`body::before` in `index.css`), RGB light bars (`RainbowBar` paints through `OffscreenCanvas` inside a worker), prompt syntax prefix (`username@projects:~$`).
-- **Shared chrome**: every terminal page reuses `ui/TerminalParts.tsx` (`TerminalTitle`, `TouchBarSummary`, `FilterSelect`, `StatTile`); long lists go through `ui/VirtualList.tsx` (`renderRow(item, index, attrs)` — spread `attrs` on the row wrapper). Add new chrome there, not per page.
-- **Transitions**: Theme switching uses circular ripple transitions via `::view-transition`.
+- Terminal colours are `--t-*` variables exposed as Tailwind tokens: `--color-t-command` → `text-t-command`, `bg-t-header`, `border-t-border`. Prefer tokens; do **not** add `style={{ color }}` for theme colours.
+- `ThemeInjector` writes the active theme to `:root`; `setTheme` animates with a View Transitions ripple.
 
----
+## Terminal Aesthetics
 
-## Animation System
-
-All micro-interactions and entrances use `src/components/animations/MotionList.tsx`:
-
-- **`MotionList`**: Staggered entrance for lists/grids. Use `staggerDelay={0.1}`.
-- **`MotionBox`**: Fade + slide-up entrance wrapper for single items.
-- **`MotionHover`**: Spring-physics scaling (1.05x) and lift (-2px) on hover/tap.
+- **Type**: Maple Mono (with CN fallback).
+- **Atoms**: CRT scanline overlay (`body::before`), RGB light bars, prompt prefix `user@page:~$`.
+- **`ui/RainbowBar.tsx`** paints in a worker via OffscreenCanvas (main thread stays idle); `ui/Clock.tsx` and `TerminalStatusBar` write `textContent` instead of re-rendering.
+- **Shared chrome**: `ui/TerminalParts.tsx` (`TerminalTitle`, `TouchBarSummary`, `FilterSelect`, `StatTile`); long lists use `ui/VirtualList.tsx` — `renderRow(item, index, attrs)` and spread `attrs` on the row wrapper. Extend these instead of copying chrome into a page.
 
 ---
 
-## Coding Standards & Linting
+## Animation
 
-### Strict ESLint Configuration
+`src/components/animations/MotionList.tsx`:
 
-The project uses **ESLint 10** with `typescript-eslint` strict type-checked rules:
+- `MotionList` — staggered entrance for lists/grids (`staggerDelay={0.1}`).
+- `MotionBox` — fade + slide-up for single items.
+- `MotionHover` — spring scale (1.05×) and lift (−2px) on hover/tap.
 
-- **Type Imports**: Use `@typescript-eslint/consistent-type-imports` with `fixStyle: 'inline-type-imports'`.
-- **Sorting**: `eslint-plugin-perfectionist` enforces natural sorting for imports, objects, and types.
-- **Banned Patterns**:
-  - `no-explicit-any`: **Error**. Always define interfaces in `src/types/` or use Zod types.
-  - `no-console`: **Error** (except `warn` and `error`).
-  - Underscore-prefixed variables (`_var`): **Banned**.
-- **Hooks**: `react-hooks/exhaustive-deps` is an **Error**, not a warning.
-
-### Responsiveness & Performance
-
-- **Tailwind-First**: Use Tailwind responsive prefixes (`md:`, `lg:`, etc.). Avoid JS-based breakpoints.
-- **Purity**: Hooks and components must be pure. Impure calls (`Date.now()`, `Math.random()`) inside component bodies are banned.
-- **Ticking values**: never re-render on a timer. Write to a ref's `textContent` (see `ui/Clock.tsx`, `TerminalStatusBar`) or to a canvas (see `ui/RainbowBar.tsx`).
-- **Filtering**: search input state stays immediate; derive filtered lists from `useDeferredValue(query)` so typing never blocks on list work.
-- **Profiling**: `?perf` shows FPS / long tasks / Core Web Vitals, `?scan` enables react-scan. Both are dev-only (`src/dev/perf.ts`).
-
-### Localization (i18n)
-
-- **UI & Content**: Powered by **Paraglide JS**.
-  - Use `getLocale()` and `setLocale()` from `@/paraglide/runtime`.
-  - Import translation functions from `@/paraglide/messages`.
-  - For dynamic keys or fallbacks, use the custom `useT()` hook.
-- **Strict Typing**: Paraglide's generated JS uses JSDoc; we maintain manual `.d.ts` files in `src/paraglide/` to ensure zero `any` types in components.
-- **Parity**: Maintain 1:1 parity between `content/` and `content/zh/`.
+Page entrances go through `TerminalEntrance` (typing → boot log → content); it self-skips for 10 s after any entrance and under `prefers-reduced-motion`.
 
 ---
 
-## Branding & Compliance
+## Coding Standards
 
-- **Attribution**: The **footer** and **navbar logo** should reflect the "Echo" project name.
-- **Repo Links**: All Echo references in source point to `https://github.com/asckaya/Echo`.
+ESLint 10 + typescript-eslint strict type-checked rules:
+
+- **Type imports**: `consistent-type-imports` with `fixStyle: 'inline-type-imports'`.
+- **Sorting**: `eslint-plugin-perfectionist` sorts imports, object keys and union types.
+- **Banned**: `any`, `console.*` (except `warn`/`error`), underscore-prefixed locals, unused params.
+- **Hooks**: `react-hooks/exhaustive-deps` is an **error**.
+
+Performance rules:
+
+- **Tailwind-first** responsiveness (`md:`/`lg:`), no JS breakpoints.
+- **Purity**: no `Date.now()`/`Math.random()` in render bodies.
+- **Ticking values** never trigger renders: write to a ref (`textContent`) or a canvas.
+- **Search**: keep input state immediate; filter with `useDeferredValue(query)`.
+- **Profiling**: `?perf` = FPS / long tasks / Web Vitals overlay, `?scan` = react-scan. Dev only (`src/dev/perf.ts`).
 
 ---
 
-## Tooling & Validation
+## Localization
 
-- **`pnpm validate`**: Checks basic content integrity.
-- **`pnpm validate:deep`**: Performs deep schema validation for all content files.
-- **MCP Server**: Use specialized tools like `add_publication` or `add_project` for content management.
+- Paraglide JS: `getLocale()` / `setLocale()` from `@/paraglide/runtime`, messages from `@/paraglide/messages`; dynamic keys go through the `useT()` hook.
+- `src/paraglide/**` is generated by the Vite plugin at build time and is git-ignored; ambient types live in `src/types/paraglide.d.ts`.
+- `content/` and `content/zh/` must stay 1:1.
 
 ---
 
-_Last Updated: 2026-12-13_
+## Branding
+
+- Footer and navbar logo show the **Echo** name; source references point at `https://github.com/asckaya/Echo`.
+
+---
+
+## Tooling
+
+- `npm run dev` · `npm run build` (`tsc && vite build`) · `npm run preview`
+- `npm run lint` · `npm run format` · `npx knip` (unused files/exports/deps)
+- `npm run validate` / `npm run validate:deep` — content + schema integrity
+- Package manager is **npm** (only `package-lock.json` is tracked).
+
+---
+
+_Last Updated: 2026-12-14_
