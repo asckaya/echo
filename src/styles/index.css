@@ -1,32 +1,70 @@
-/* Maple Mono CN, subset to the glyphs the site uses (public/fonts, OFL). */
+/* Maple Mono CN, subset to the glyphs the site uses (src/assets/fonts, OFL).
+   Split into Latin + CJK ranges so an English page never downloads the CJK file. */
 @font-face {
   font-family: 'Maple Mono CN';
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url('../assets/fonts/maple-mono-cn-Regular.woff2') format('woff2');
+  src: url('../assets/fonts/maple-mono-cn-Regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-2E7F;
+}
+@font-face {
+  font-family: 'Maple Mono CN';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('../assets/fonts/maple-mono-cn-Regular-cjk.woff2') format('woff2');
+  unicode-range: U+2E80-9FFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: 'Maple Mono CN';
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url('../assets/fonts/maple-mono-cn-Medium.woff2') format('woff2');
+  src: url('../assets/fonts/maple-mono-cn-Medium-latin.woff2') format('woff2');
+  unicode-range: U+0000-2E7F;
+}
+@font-face {
+  font-family: 'Maple Mono CN';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('../assets/fonts/maple-mono-cn-Medium-cjk.woff2') format('woff2');
+  unicode-range: U+2E80-9FFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: 'Maple Mono CN';
   font-style: normal;
   font-display: swap;
   font-weight: 600;
-  src: url('../assets/fonts/maple-mono-cn-SemiBold.woff2') format('woff2');
+  src: url('../assets/fonts/maple-mono-cn-SemiBold-latin.woff2') format('woff2');
+  unicode-range: U+0000-2E7F;
+}
+@font-face {
+  font-family: 'Maple Mono CN';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('../assets/fonts/maple-mono-cn-SemiBold-cjk.woff2') format('woff2');
+  unicode-range: U+2E80-9FFF, U+FE30-FE4F, U+FF00-FFEF;
 }
 @font-face {
   font-family: 'Maple Mono CN';
   font-style: normal;
   font-display: swap;
   font-weight: 700;
-  src: url('../assets/fonts/maple-mono-cn-Bold.woff2') format('woff2');
+  src: url('../assets/fonts/maple-mono-cn-Bold-latin.woff2') format('woff2');
+  unicode-range: U+0000-2E7F;
 }
+@font-face {
+  font-family: 'Maple Mono CN';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('../assets/fonts/maple-mono-cn-Bold-cjk.woff2') format('woff2');
+  unicode-range: U+2E80-9FFF, U+FE30-FE4F, U+FF00-FFEF;
+}
+
 @import 'tailwindcss';
 @import 'tailwind-animations';
 
